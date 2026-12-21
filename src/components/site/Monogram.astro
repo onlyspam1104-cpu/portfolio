@@ -1,0 +1,21 @@
+---
+// UM monogram: the U's right stem is also the M's first stem.
+interface Props { size?: number; class?: string; [key: string]: unknown }
+const { size = 34, class: cls, ...rest } = Astro.props;
+---
+<svg
+  {...rest}
+  class={cls}
+  width={size}
+  height={size * (28 / 34)}
+  viewBox="0 0 34 28"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2.2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+>
+  <path d="M4 4v11a6 6 0 0 0 12 0V4" />
+  <path d="M16 24V4l7 11 7-11v20" />
+</svg>

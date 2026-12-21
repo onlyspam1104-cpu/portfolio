@@ -1,0 +1,96 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Sprig from '../components/site/Sprig.astro';
+---
+<BaseLayout title="About" description="About Urja Morendha: designer by degree, researcher by instinct.">
+  <section class="about wrap">
+    <div class="about-photo placeholder" role="img" aria-label="Portrait placeholder">
+      Placeholder<br />portrait
+    </div>
+
+    <div class="about-text">
+      <h1 class="about-title">
+        Designer by degree, researcher by instinct, and chronic <span class="serif">overthinker</span> by choice.
+      </h1>
+      <p class="about-body">
+        I love untangling complex problems, finding patterns in human behavior, and designing experiences that feel simple on the surface, even when they're backed by hours of questioning, testing, and iteration.
+      </p>
+      <p class="hand about-note">B.Des, IIT Delhi, class of 2027</p>
+    </div>
+
+    <Sprig class="about-sprig" width={110} leaves={7} flip />
+  </section>
+
+  <section class="wrap about-later">
+    <div class="placeholder later-box">Placeholder. How I work, Currently, Recognition and Beyond design arrive in stage 8.</div>
+  </section>
+</BaseLayout>
+
+<style>
+  .about {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(14rem, 0.8fr) minmax(0, 1.4fr);
+    gap: var(--space-5) var(--gutter);
+    align-items: end;
+    padding-top: clamp(8rem, 16vw, 12rem);
+  }
+
+  .about-photo {
+    aspect-ratio: 4 / 5;
+    border-radius: 4px;
+    transform: rotate(-2deg);
+  }
+
+  .about-title {
+    font-size: var(--step-1);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 0.98;
+  }
+
+  .about-body {
+    margin-top: var(--space-4);
+    max-width: var(--measure);
+    font-size: var(--step-3);
+    line-height: 1.5;
+  }
+
+  .about-note {
+    margin-top: var(--space-3);
+    transform: rotate(-2deg);
+    transform-origin: left;
+  }
+
+  .about-sprig {
+    position: absolute;
+    top: 7rem;
+    left: calc(var(--frame-inset) + 0.5rem);
+    color: var(--sage);
+    opacity: 0.9;
+    pointer-events: none;
+  }
+
+  .about-later {
+    margin-top: var(--space-6);
+  }
+
+  .later-box {
+    min-height: 30vh;
+    border-radius: 6px;
+  }
+
+  @media (max-width: 860px) {
+    .about {
+      grid-template-columns: 1fr;
+    }
+
+    .about-photo {
+      max-width: 18rem;
+    }
+
+    .about-sprig {
+      display: none;
+    }
+  }
+</style>

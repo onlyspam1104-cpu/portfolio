@@ -1,0 +1,276 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Sprig from '../components/site/Sprig.astro';
+import { contact, web3formsKey } from '../lib/site';
+---
+<BaseLayout title="Contact" description="Get in touch with Urja Morendha about roles, projects or a case study walkthrough.">
+  <header class="page-head wrap">
+    <h1>Say hello.</h1>
+    <p class="lede">For roles, projects, or a walkthrough of a locked case study.</p>
+  </header>
+
+  <section class="contact wrap">
+    <dl class="contact-list">
+      <div>
+        <dt>Email</dt>
+        <dd>
+          <a href={`mailto:${contact.email}`}>{contact.email}</a>
+          <button class="copy" type="button" data-copy={contact.email}>Copy</button>
+        </dd>
+      </div>
+      <div>
+        <dt>Phone</dt>
+        <dd>
+          <a href={contact.phoneHref}>{contact.phone}</a>
+          <button class="copy" type="button" data-copy={contact.phone}>Copy</button>
+        </dd>
+      </div>
+      {contact.links.map((l) => (
+        <div>
+          <dt>{l.label}</dt>
+          <dd><a href={l.href} target="_blank" rel="noopener">{l.href.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '')}</a></dd>
+        </div>
+      ))}
+    </dl>
+
+    <form class="form" id="contact-form" action="https://api.web3forms.com/submit" method="POST" novalidate>
+      <input type="hidden" name="access_key" value={web3formsKey} />
+      <input type="hidden" name="subject" value="New message from know.urjamorendha.com" />
+      <input type="hidden" name="from_name" value="Portfolio contact form" />
+      <input type="checkbox" name="botcheck" class="visually-hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+      <div class="field">
+        <label for="f-name">Your name</label>
+        <input id="f-name" name="name" type="text" autocomplete="name" required />
+      </div>
+      <div class="field">
+        <label for="f-email">Your email</label>
+        <input id="f-email" name="email" type="email" autocomplete="email" required />
+      </div>
+      <div class="field">
+        <label for="f-topic">What it's about</label>
+        <select id="f-topic" name="topic">
+          <option>A role or internship</option>
+          <option>A project</option>
+          <option>A walkthrough of a locked case study</option>
+          <option>Just saying hello</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-message">Message</label>
+        <textarea id="f-message" name="message" rows="6" required></textarea>
+      </div>
+
+      <button class="send" type="submit">Send message</button>
+      <p class="form-status" role="status" aria-live="polite"></p>
+    </form>
+
+    <Sprig class="contact-sprig" width={120} leaves={7} />
+  </section>
+</BaseLayout>
+
+<script>
+  // Prefill the topic when arriving from a locked case study: /contact?walkthrough=sourcebook
+  const params = new URLSearchParams(location.search);
+  const form = document.querySelector<HTMLFormElement>('#contact-form');
+  const status = form?.querySelector<HTMLParagraphElement>('.form-status');
+  const sendBtn = form?.querySelector<HTMLButtonElement>('.send');
+  if (params.get('walkthrough') && form) {
+    (form.elements.namedItem('topic') as HTMLSelectElement).value = 'A walkthrough of a locked case study';
+    const msg = form.elements.namedItem('message') as HTMLTextAreaElement;
+    msg.value = `I'd like a walkthrough of ${params.get('walkthrough')}.`;
+  }
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!status || !sendBtn) return;
+    if (!form.checkValidity()) {
+      const first = form.querySelector<HTMLElement>(':invalid');
+      status.textContent = 'Add your name, a valid email and a message, then send.';
+      status.dataset.state = 'error';
+      first?.focus();
+      return;
+    }
+    sendBtn.disabled = true;
+    sendBtn.textContent = 'Sending…';
+    status.textContent = '';
+    try {
+      const res = await fetch(form.action, {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        body: new FormData(form),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.message || 'Request failed');
+      form.reset();
+      status.textContent = 'Message sent. I usually reply within two days.';
+      status.dataset.state = 'ok';
+      sendBtn.textContent = 'Sent';
+    } catch {
+      status.textContent = 'The message didn\u2019t send. Check your connection and try again, or email ukmorendha@gmail.com.';
+      status.dataset.state = 'error';
+      sendBtn.disabled = false;
+      sendBtn.textContent = 'Send message';
+    }
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('.copy').forEach((b) => {
+    b.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(b.dataset.copy || '');
+        b.textContent = 'Copied';
+        setTimeout(() => (b.textContent = 'Copy'), 1600);
+      } catch {
+        b.textContent = 'Select to copy';
+      }
+    });
+  });
+</script>
+
+<style>
+  .contact {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: var(--space-5) var(--gutter);
+    align-items: start;
+  }
+
+  .contact-list {
+    margin: 0;
+    border-top: 1px solid var(--ink);
+  }
+
+  .contact-list > div {
+    display: grid;
+    grid-template-columns: 6rem 1fr;
+    gap: var(--space-2);
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--rule);
+    align-items: baseline;
+  }
+
+  .contact-list dt {
+    font-size: var(--step-small);
+    font-weight: 650;
+    color: var(--ink-soft);
+  }
+
+  .contact-list dd {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.9rem;
+    align-items: baseline;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .copy {
+    font: 600 var(--step-label) var(--font-body);
+    color: var(--cobalt);
+    background: none;
+    border: 0;
+    padding: 0.2rem 0;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .form {
+    display: grid;
+    gap: var(--space-3);
+    padding: clamp(1.25rem, 3vw, 2.5rem);
+    background: color-mix(in srgb, var(--paper-deep) 70%, transparent);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+  }
+
+  .field {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .field label {
+    font-size: var(--step-small);
+    font-weight: 650;
+  }
+
+  .field input,
+  .field select,
+  .field textarea {
+    font: 500 1rem var(--font-body);
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--ink-soft);
+    border-radius: 3px;
+    padding: 0.75rem 0.85rem;
+    width: 100%;
+  }
+
+  .field textarea {
+    resize: vertical;
+  }
+
+  .field input:focus-visible,
+  .field select:focus-visible,
+  .field textarea:focus-visible {
+    border-color: var(--cobalt);
+    outline-offset: 1px;
+  }
+
+  .send {
+    justify-self: start;
+    font: 650 1rem var(--font-body);
+    color: var(--paper);
+    background: var(--cobalt);
+    border: 0;
+    border-radius: 99px;
+    padding: 0.85rem 1.6rem;
+    cursor: pointer;
+    transition: transform var(--dur-fast) var(--ease-bounce), background-color var(--dur-fast);
+  }
+
+  .send:hover {
+    transform: translateY(-2px);
+    background: var(--ink);
+  }
+
+  .send:disabled {
+    opacity: 0.6;
+    cursor: default;
+    transform: none;
+  }
+
+  .form-status {
+    font-weight: 600;
+    min-height: 1.6em;
+  }
+
+  .form-status[data-state='error'] {
+    color: #b2402a;
+  }
+
+  .form-status[data-state='ok'] {
+    color: var(--cobalt);
+  }
+
+  .contact-sprig {
+    position: absolute;
+    left: calc(var(--gutter) + 2rem);
+    bottom: -6rem;
+    color: var(--sage);
+    transform: rotate(-18deg);
+    pointer-events: none;
+  }
+
+  @media (max-width: 860px) {
+    .contact {
+      grid-template-columns: 1fr;
+    }
+
+    .contact-sprig {
+      display: none;
+    }
+  }
+</style>

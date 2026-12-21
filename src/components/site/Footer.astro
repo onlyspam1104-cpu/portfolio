@@ -1,0 +1,107 @@
+---
+import Sprig from './Sprig.astro';
+import { contact } from '../../lib/site';
+const year = new Date().getFullYear();
+---
+<footer class="footer wrap">
+  <div class="footer-main">
+    <p class="hand footer-note">thanks for reading this far</p>
+    <a class="footer-mail" href={`mailto:${contact.email}`}>{contact.email}</a>
+  </div>
+
+  <ul class="footer-links">
+    <li><a href={contact.phoneHref}>{contact.phone}</a></li>
+    {contact.links.map((l) => (
+      <li><a href={l.href} target="_blank" rel="noopener">{l.label}</a></li>
+    ))}
+  </ul>
+
+  <p class="footer-small">© {year} Urja Morendha</p>
+
+  <Sprig class="footer-sprig" width={96} leaves={6} />
+</footer>
+
+<style>
+  .footer {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-4) var(--gutter);
+    align-items: end;
+    padding-top: var(--space-6);
+    padding-bottom: calc(var(--space-4) + var(--frame-inset));
+    border-top: 1px solid var(--rule);
+    margin-top: var(--space-6);
+    overflow: hidden;
+  }
+
+  .footer-note {
+    margin-bottom: 0.4rem;
+    transform: rotate(-2deg);
+    transform-origin: left;
+  }
+
+  .footer-mail {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-weight: 650;
+    letter-spacing: -0.03em;
+    text-decoration: none;
+    background-image: linear-gradient(var(--cobalt), var(--cobalt));
+    background-size: 0% 2px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size var(--dur-base) var(--ease-calm), color var(--dur-fast);
+    overflow-wrap: anywhere;
+  }
+
+  .footer-mail:hover {
+    background-size: 100% 2px;
+  }
+
+  .footer-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.35rem;
+    text-align: right;
+    font-weight: 600;
+    position: relative;
+    z-index: 1;
+  }
+
+  .footer-links a {
+    text-decoration: none;
+  }
+
+  .footer-small {
+    grid-column: 1 / -1;
+    font-size: var(--step-small);
+    color: var(--ink-soft);
+  }
+
+  .footer-sprig {
+    position: absolute;
+    right: calc(var(--gutter) + 9rem);
+    bottom: calc(var(--frame-inset) - 1.5rem);
+    color: var(--sage);
+    transform: rotate(14deg);
+    pointer-events: none;
+  }
+
+  @media (max-width: 640px) {
+    .footer {
+      grid-template-columns: 1fr;
+    }
+
+    .footer-links {
+      text-align: left;
+    }
+
+    .footer-sprig {
+      right: calc(var(--gutter) - 1rem);
+      width: 70px;
+    }
+  }
+</style>

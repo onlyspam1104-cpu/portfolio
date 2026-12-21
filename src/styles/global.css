@@ -1,0 +1,187 @@
+@import './tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+  scroll-padding-top: 6rem;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-body);
+  font-size: var(--step-body);
+  line-height: 1.6;
+  font-weight: 450;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Paper grain: fixed behind everything, never over text */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.09;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.15 0 0 0 0 0.15 0 0 0 0 0.16 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* The field-journal frame */
+body::after {
+  content: '';
+  position: fixed;
+  inset: var(--frame-inset);
+  border: 1px solid var(--ink);
+  pointer-events: none;
+  z-index: 60;
+}
+
+main {
+  flex: 1;
+}
+
+img,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--cobalt);
+}
+
+:focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+::selection {
+  background: var(--cobalt);
+  color: var(--paper);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 650;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  margin: 0;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+/* width: 100% stops auto margins shrinking a flex child to its content */
+.wrap {
+  width: 100%;
+  padding-inline: calc(var(--gutter) + var(--frame-inset));
+  max-width: 1600px;
+  margin-inline: auto;
+}
+
+.label {
+  font-family: var(--font-body);
+  font-size: var(--step-label);
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  color: var(--ink-soft);
+}
+
+.hand {
+  font-family: var(--font-hand);
+  font-size: var(--step-hand);
+  line-height: 1.1;
+  color: var(--cobalt);
+}
+
+.serif {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: 0;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1.5rem;
+  top: -4rem;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 99px;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 1.5rem;
+  color: var(--paper);
+}
+
+/* Placeholder marker: every temporary asset carries this so it can be found and replaced */
+.placeholder {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: repeating-linear-gradient(-45deg, var(--paper-deep) 0 10px, transparent 10px 20px);
+  border: 1px dashed var(--ink-soft);
+  color: var(--ink-soft);
+  font-size: var(--step-small);
+  text-align: center;
+  padding: var(--space-2);
+}
+
+.page-head {
+  padding-top: clamp(8rem, 16vw, 12rem);
+  padding-bottom: var(--space-5);
+}
+
+.page-head h1 {
+  font-size: var(--step-hero);
+  font-weight: 760;
+  letter-spacing: -0.045em;
+  line-height: 0.88;
+  font-stretch: 82%;
+}
+
+.page-head .lede {
+  margin-top: var(--space-4);
+  max-width: 34ch;
+  font-size: var(--step-3);
+  line-height: 1.45;
+}

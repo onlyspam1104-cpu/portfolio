@@ -1,0 +1,166 @@
+---
+import Monogram from './Monogram.astro';
+import { nav } from '../../lib/site';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isCurrent = (href: string) => path === href || path.startsWith(href + '/');
+---
+<header class="nav wrap">
+  <a class="nav-home" href="/" aria-label="Urja Morendha, home">
+    <Monogram size={36} />
+  </a>
+
+  <nav aria-label="Main">
+    <ul class="nav-list" id="nav-list">
+      {nav.map((item) => (
+        <li>
+          <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+
+  <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-list">
+    <span class="nav-toggle-label">Menu</span>
+  </button>
+</header>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('.nav-toggle');
+  const header = document.querySelector('.nav');
+  btn?.addEventListener('click', () => {
+    const open = btn.getAttribute('aria-expanded') === 'true';
+    btn.setAttribute('aria-expanded', String(!open));
+    header?.classList.toggle('is-open', !open);
+    btn.querySelector('.nav-toggle-label')!.textContent = open ? 'Menu' : 'Close';
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && header?.classList.contains('is-open')) btn?.click();
+  });
+</script>
+
+<style>
+  .nav {
+    position: fixed;
+    top: var(--frame-inset);
+    left: 0;
+    right: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 1.1rem;
+    padding-bottom: 1.1rem;
+    pointer-events: none;
+  }
+
+  .nav > * {
+    pointer-events: auto;
+  }
+
+  .nav-home {
+    display: inline-flex;
+    padding: 0.35rem;
+    margin-left: -0.35rem;
+    color: var(--ink);
+    transition: color var(--dur-fast) var(--ease-calm), transform var(--dur-base) var(--ease-bounce);
+  }
+
+  .nav-home:hover {
+    color: var(--cobalt);
+    transform: rotate(-6deg);
+  }
+
+  .nav-list {
+    display: flex;
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0.3rem;
+    background: color-mix(in srgb, var(--paper) 88%, transparent);
+    backdrop-filter: blur(6px);
+    border: 1px solid var(--rule);
+    border-radius: 99px;
+  }
+
+  .nav-list a {
+    display: block;
+    padding: 0.45rem 1rem;
+    border-radius: 99px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--ink);
+    transition: background-color var(--dur-fast) var(--ease-calm), color var(--dur-fast) var(--ease-calm);
+  }
+
+  .nav-list a:hover {
+    background: var(--paper-deep);
+    color: var(--ink);
+  }
+
+  .nav-list a[aria-current='page'] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .nav-toggle {
+    display: none;
+  }
+
+  @media (max-width: 640px) {
+    .nav-toggle {
+      display: inline-flex;
+      font: 600 0.9375rem var(--font-body);
+      color: var(--ink);
+      background: var(--paper);
+      border: 1px solid var(--ink);
+      border-radius: 99px;
+      padding: 0.5rem 1.1rem;
+      cursor: pointer;
+      position: relative;
+      z-index: 2;
+    }
+
+    .nav-list {
+      position: fixed;
+      inset: var(--frame-inset);
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: var(--gutter);
+      border-radius: 0;
+      border: 0;
+      background: var(--paper);
+      backdrop-filter: none;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-8px);
+      transition: opacity var(--dur-fast) var(--ease-calm), transform var(--dur-fast) var(--ease-calm), visibility 0s linear var(--dur-fast);
+    }
+
+    .nav.is-open .nav-list {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      transition-delay: 0s;
+    }
+
+    .nav-list a {
+      font-family: var(--font-display);
+      font-size: 3rem;
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      padding: 0.2rem 0;
+      border-radius: 0;
+      background: none !important;
+      color: var(--ink) !important;
+    }
+
+    .nav-list a[aria-current='page'] {
+      text-decoration: underline;
+      text-decoration-color: var(--cobalt);
+      text-decoration-thickness: 3px;
+    }
+  }
+</style>
