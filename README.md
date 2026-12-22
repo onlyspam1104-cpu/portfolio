@@ -1,6 +1,6 @@
-# know.urjamorendha.com
+# knowurjamorendha.vercel.app
 
-Portfolio site for Urja Morendha. Astro + React islands + TypeScript, deployed to GitHub Pages by `.github/workflows/deploy.yml` on every push to `main`.
+Portfolio site for Urja Morendha. Astro + TypeScript, published by Vercel on every push to `main`.
 
 ```
 npm install
@@ -11,4 +11,4 @@ npm run build    # static output in dist/
 - Design tokens: `src/styles/tokens.css`
 - Contact details and project list: `src/lib/site.ts`
 - Placeholders are marked with the `.placeholder` class so they are easy to find and replace.
-- Locked case studies live in the private `portfolio-locked` repository and are encrypted at build time (stage 7).
+- Security: the content policy is set in `astro.config.mjs`, the other headers in `vercel.json`. This repository is public, so never commit passwords, private keys or NDA work.

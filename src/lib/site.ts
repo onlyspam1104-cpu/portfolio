@@ -2,7 +2,7 @@
 
 export const site = {
   name: 'Urja Morendha',
-  url: 'https://know.urjamorendha.com',
+  url: 'https://knowurjamorendha.vercel.app',
   description:
     'Urja Morendha is a product designer and design researcher, studying B.Des at IIT Delhi. Research, product design and visual exploration.',
 };
@@ -26,6 +26,7 @@ export const contact = {
 };
 
 // Public Web3Forms access key. Safe in client code by design: it only lets the form send mail to Urja.
+// Anything in this file ends up in the browser, so never put a private key or password here.
 export const web3formsKey = '457ad418-7a2f-4d5e-9af9-254abf228467';
 
 export type ProjectTag = 'research' | 'product' | 'ai';

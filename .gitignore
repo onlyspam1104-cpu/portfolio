@@ -4,3 +4,8 @@ dist/
 .env
 .DS_Store
 .taste-skill/
+.env.*
+.vercel/
+*.pem
+*.key
+*.map

@@ -1,7 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Sprig from '../components/site/Sprig.astro';
-import { contact, web3formsKey } from '../lib/site';
+import { contact, projects, web3formsKey } from '../lib/site';
+
+const walkthroughs = projects.filter((p) => p.locked).map((p) => p.title);
 ---
 <BaseLayout title="Contact" description="Get in touch with Urja Morendha about roles, projects or a case study walkthrough.">
   <header class="page-head wrap">
@@ -33,19 +35,19 @@ import { contact, web3formsKey } from '../lib/site';
       ))}
     </dl>
 
-    <form class="form" id="contact-form" action="https://api.web3forms.com/submit" method="POST" novalidate>
+    <form class="form" id="contact-form" data-walkthroughs={JSON.stringify(walkthroughs)} action="https://api.web3forms.com/submit" method="POST" novalidate>
       <input type="hidden" name="access_key" value={web3formsKey} />
-      <input type="hidden" name="subject" value="New message from know.urjamorendha.com" />
+      <input type="hidden" name="subject" value="New message from your portfolio" />
       <input type="hidden" name="from_name" value="Portfolio contact form" />
       <input type="checkbox" name="botcheck" class="visually-hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
       <div class="field">
         <label for="f-name">Your name</label>
-        <input id="f-name" name="name" type="text" autocomplete="name" required />
+        <input id="f-name" name="name" type="text" autocomplete="name" maxlength="100" required />
       </div>
       <div class="field">
         <label for="f-email">Your email</label>
-        <input id="f-email" name="email" type="email" autocomplete="email" required />
+        <input id="f-email" name="email" type="email" autocomplete="email" maxlength="254" required />
       </div>
       <div class="field">
         <label for="f-topic">What it’s about</label>
@@ -58,7 +60,7 @@ import { contact, web3formsKey } from '../lib/site';
       </div>
       <div class="field">
         <label for="f-message">Message</label>
-        <textarea id="f-message" name="message" rows="6" required></textarea>
+        <textarea id="f-message" name="message" rows="6" maxlength="4000" required></textarea>
       </div>
 
       <button class="send" type="submit">Send message</button>
@@ -70,15 +72,19 @@ import { contact, web3formsKey } from '../lib/site';
 </BaseLayout>
 
 <script>
-  // Prefill the topic when arriving from a locked case study: /contact?walkthrough=signed-off
+  // Prefill the topic when arriving from a locked case study: /contact?walkthrough=Signed%20Off.
+  // Only known project names are accepted, so a crafted link can't put its own words in the form.
   const params = new URLSearchParams(location.search);
   const form = document.querySelector<HTMLFormElement>('#contact-form');
   const status = form?.querySelector<HTMLParagraphElement>('.form-status');
   const sendBtn = form?.querySelector<HTMLButtonElement>('.send');
-  if (params.get('walkthrough') && form) {
+  let lastSent = 0;
+  const asked = params.get('walkthrough') ?? '';
+  const known: string[] = JSON.parse(form?.dataset.walkthroughs ?? '[]');
+  if (form && known.includes(asked)) {
     (form.elements.namedItem('topic') as HTMLSelectElement).value = 'A walkthrough of a locked case study';
     const msg = form.elements.namedItem('message') as HTMLTextAreaElement;
-    msg.value = `I'd like a walkthrough of ${params.get('walkthrough')}.`;
+    msg.value = `I'd like a walkthrough of ${asked}.`;
   }
 
   // A short sideways nudge draws the eye to an error; skipped when motion is reduced.
@@ -112,6 +118,12 @@ import { contact, web3formsKey } from '../lib/site';
       first?.focus();
       return;
     }
+    // One message a minute from the same visit; Web3Forms does the real limiting on its side.
+    if (Date.now() - lastSent < 60_000) {
+      status.textContent = 'Your message was just sent. Wait a minute before sending another.';
+      status.dataset.state = 'error';
+      return;
+    }
     sendBtn.disabled = true;
     sendBtn.setAttribute('aria-busy', 'true');
     sendBtn.dataset.state = 'sending';
@@ -126,6 +138,7 @@ import { contact, web3formsKey } from '../lib/site';
       const data = await res.json();
       if (!res.ok || !data.success) throw new Error(data.message || 'Request failed');
       form.reset();
+      lastSent = Date.now();
       status.textContent = 'Message sent. I usually reply within two days.';
       status.dataset.state = 'ok';
       sendBtn.dataset.state = 'sent';

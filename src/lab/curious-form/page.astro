@@ -1,5 +1,6 @@
 ---
-// A test page for the 3D hero, kept apart from the home page until it is approved.
+// A test page for the 3D hero. astro.config.mjs serves it at /lab/curious-form in local dev only,
+// so it is never part of the published site.
 import '@fontsource/instrument-serif';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 ---
@@ -38,7 +39,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       if (!e.isIntersecting) return;
       io.disconnect();
       await document.fonts.ready;
-      const { createStage } = await import('../../lab/curious-form/scene');
+      const { createStage } = await import('./scene');
       const stage = createStage(canvas);
       stage.render();
       root.classList.add('is-ready');
