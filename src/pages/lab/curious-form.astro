@@ -1,0 +1,200 @@
+---
+// A test page for the 3D hero, kept apart from the home page until it is approved.
+import '@fontsource/instrument-serif';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+<BaseLayout title="The Curious Form (test)" description="A test of a 3D hero for Urja Morendha's portfolio.">
+  <section class="cf" aria-labelledby="cf-h" data-cf>
+    <p class="cf-word cf-word--top" aria-hidden="true">The curious</p>
+    <canvas class="cf-canvas" data-cf-canvas aria-hidden="true"></canvas>
+    <p class="cf-word cf-word--bottom" aria-hidden="true">form</p>
+
+    <div class="cf-copy wrap">
+      <h1 id="cf-h" class="cf-h">The Curious Form</h1>
+      <p class="cf-sub"><em>an imaginary sweet,</em> folded from board and packed by hand</p>
+    </div>
+
+    <ul class="cf-labels" aria-label="What it is made of">
+      <li>Uncoated paperboard, five panels</li>
+      <li>Moulded tray, cobalt</li>
+      <li>Printed seal, coral</li>
+    </ul>
+
+    <p class="cf-status" data-cf-status>Static composition, stage 0 of 6</p>
+  </section>
+</BaseLayout>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-cf]');
+  const canvas = root?.querySelector<HTMLCanvasElement>('[data-cf-canvas]');
+
+  const hasGL = (() => {
+    try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; }
+  })();
+
+  if (root && canvas && hasGL) {
+    // Load three.js only when the section is on screen, so text and nav come first
+    const io = new IntersectionObserver(async ([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      await document.fonts.ready;
+      const { createStage } = await import('../../lab/curious-form/scene');
+      const stage = createStage(canvas);
+      stage.render();
+      root.classList.add('is-ready');
+      new ResizeObserver(() => { stage.resize(); stage.render(); }).observe(canvas);
+    });
+    io.observe(root);
+  } else if (root) {
+    root.classList.add('no-gl');
+  }
+</script>
+
+<style>
+  :global(body:has(.cf)) {
+    background: var(--cf-ivory);
+  }
+
+  .cf {
+    position: relative;
+    height: 100dvh;
+    min-height: 40rem;
+    overflow: hidden;
+    background: var(--cf-ivory);
+    color: var(--cf-ink);
+    isolation: isolate;
+  }
+
+  .cf-canvas {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.6s var(--ease-calm);
+  }
+
+  .cf.is-ready .cf-canvas {
+    opacity: 1;
+  }
+
+  /* Oversized words sit behind and in front of the object, framing it */
+  .cf-word {
+    position: absolute;
+    left: 0;
+    right: 0;
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(4.5rem, 15vw, 15rem);
+    letter-spacing: -0.055em;
+    line-height: 0.8;
+    text-align: center;
+    color: var(--cf-ink);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .cf-word--top {
+    top: clamp(6rem, 13dvh, 8rem);
+    z-index: 0;
+    color: color-mix(in srgb, var(--cf-ink) 12%, var(--cf-ivory));
+  }
+
+  .cf-word--bottom {
+    bottom: -0.06em;
+    z-index: 2;
+    color: var(--cf-cobalt);
+    mix-blend-mode: multiply;
+  }
+
+  .cf-copy {
+    position: absolute;
+    z-index: 3;
+    left: 0;
+    right: 0;
+    bottom: clamp(1.5rem, 5dvh, 3rem);
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: var(--space-3);
+    pointer-events: none;
+  }
+
+  .cf-h {
+    font-family: var(--font-body);
+    font-size: var(--step-small);
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+
+  .cf-sub {
+    max-width: 22ch;
+    font-size: var(--step-small);
+    text-align: right;
+  }
+
+  .cf-sub em {
+    font-family: var(--font-serif);
+    font-size: 1.35em;
+    font-style: italic;
+  }
+
+  .cf-labels {
+    position: absolute;
+    z-index: 3;
+    top: 50%;
+    right: var(--gutter);
+    display: grid;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--step-label);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cf-labels li {
+    padding-left: 1.6rem;
+    background: linear-gradient(currentColor, currentColor) left center / 1.1rem 1px no-repeat;
+  }
+
+  .cf-status {
+    position: absolute;
+    z-index: 3;
+    top: clamp(5.5rem, 11dvh, 6.5rem);
+    left: var(--gutter);
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    background: var(--cf-ink);
+    color: var(--cf-ivory);
+    font-size: var(--step-label);
+  }
+
+  .cf.no-gl .cf-status::after {
+    content: ', 3D unavailable in this browser';
+  }
+
+  @media (max-width: 700px) {
+    .cf-labels {
+      display: none;
+    }
+
+    .cf-copy {
+      flex-direction: column;
+      align-items: start;
+      bottom: calc(clamp(4.5rem, 15vw, 15rem) * 0.8 + var(--space-2));
+    }
+
+    .cf-sub {
+      text-align: left;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cf-canvas {
+      transition: none;
+    }
+  }
+</style>

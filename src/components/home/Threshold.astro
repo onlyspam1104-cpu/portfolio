@@ -1,0 +1,425 @@
+---
+// The threshold: the signature scroll moment. One pinned stage, one scrubbed GSAP timeline, CSS 3D only.
+// Without scripting, or with reduced motion, it is a still: the paper window standing open on the tunnel.
+import Sprig from '../site/Sprig.astro';
+import Spark from '../site/Spark.astro';
+import { tunnelWords } from '../../lib/site';
+
+const walls = [0, 1, 2, 3].map((w) => tunnelWords.filter((_, i) => i % 4 === w));
+const pages = [
+  { x: -34, y: -22, z: -300, r: -9, kind: 'sprig' },
+  { x: 30, y: -26, z: -700, r: 7, kind: 'word', text: 'people' },
+  { x: -30, y: 24, z: -1100, r: 5, kind: 'word', text: 'patterns' },
+  { x: 36, y: 20, z: -500, r: -6, kind: 'sprig' },
+  { x: 6, y: -34, z: -1400, r: 3, kind: 'word', text: 'possibilities' },
+  { x: -8, y: 34, z: -900, r: -4, kind: 'lines' },
+];
+const title = 'Selected work'.split('');
+---
+<section id="threshold" class="threshold" aria-labelledby="sw-title" data-threshold>
+  <div class="th-stage" data-th-stage>
+    <a class="th-skip" href="#work-list">Skip intro</a>
+    <div class="th-scene">
+      {pages.map((p, i) => (
+        <div class={`th-page th-page--${p.kind}`} data-th-page style={`--px:${p.x}vw;--py:${p.y}svh;--pz:${p.z}px;--pr:${p.r}deg;--pi:${i}`} aria-hidden="true">
+          {p.kind === 'sprig' && <Sprig width={70} leaves={6} flip={i % 2 === 1} />}
+          {p.kind === 'word' && <span class="hand">{p.text}</span>}
+        </div>
+      ))}
+
+      <div class="th-window" data-th-window aria-hidden="true">
+        <div class="th-tunnel" data-th-tunnel>
+          {walls.map((words, w) => (
+            <div class={`th-wall th-wall--${w}`}>
+              {words.map((word, i) => <span class:list={['th-word', { 'th-word--blue': (w + i) % 3 === 0 }]} style={`--wi:${i}`}>{word}</span>)}
+            </div>
+          ))}
+          <div class="th-end"><Spark class="th-end-spark" /></div>
+        </div>
+        <div class="th-flap th-flap--l" data-th-flap="l"></div>
+        <div class="th-flap th-flap--r" data-th-flap="r"></div>
+      </div>
+    </div>
+
+    <p class="th-note hand" aria-hidden="true">words I’d use for myself</p>
+
+    <h2 id="sw-title" class="th-title">
+      <span class="th-title-letters" aria-hidden="true">
+        {title.map((ch) => <span class:list={['tl', { 'tl--space': ch === ' ' }]} data-th-letter>{ch === ' ' ? '\u00a0' : ch}</span>)}
+      </span>
+      <span class="visually-hidden">Selected work</span>
+    </h2>
+  </div>
+</section>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  const root = document.querySelector<HTMLElement>('[data-threshold]');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (root && !reduce) {
+    gsap.registerPlugin(ScrollTrigger);
+    root.classList.add('is-live');
+
+    const stage = root.querySelector<HTMLElement>('[data-th-stage]')!;
+    const win = root.querySelector<HTMLElement>('[data-th-window]')!;
+    const tunnel = root.querySelector<HTMLElement>('[data-th-tunnel]')!;
+    const pages = [...root.querySelectorAll<HTMLElement>('[data-th-page]')];
+    const letters = [...root.querySelectorAll<HTMLElement>('[data-th-letter]')];
+    const note = root.querySelector<HTMLElement>('.th-note')!;
+    const mm = gsap.matchMedia();
+
+    mm.add({ wide: '(min-width: 761px)', narrow: '(max-width: 760px)' }, (ctx) => {
+      const narrow = ctx.conditions!.narrow;
+      const depth = () => parseFloat(getComputedStyle(root).getPropertyValue('--depth')) || 3200;
+
+      gsap.set(win, { scale: 0.12 });
+      gsap.set(letters, {
+        x: (i) => (i - letters.length / 2) * (narrow ? 26 : 70) + gsap.utils.random(-30, 30),
+        y: (i) => -(letters.length - i) * (narrow ? 34 : 60),
+        rotation: () => gsap.utils.random(-40, 40),
+        opacity: 0,
+      });
+
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: {
+          trigger: stage,
+          start: 'top top',
+          end: () => `+=${innerHeight * (narrow ? 1.8 : 2.4)}`,
+          pin: true,
+          scrub: 0.6,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      // Beat 2: sketchbook pages drift past as you push in.
+      tl.to(pages, { z: '+=1700', duration: 3, stagger: 0.12, ease: 'power1.in' }, 0)
+        .to(pages, { opacity: 0, duration: 0.6, stagger: 0.12 }, 2.1)
+      // Beat 3: the paper window grows to fill the frame, and its flaps fold open.
+        .to(win, { scale: 1, duration: 2.4, ease: 'power2.in' }, 0.6)
+        .to('[data-th-flap="l"]', { rotationY: -112, duration: 1.2, ease: 'power2.inOut' }, 2.7)
+        .to('[data-th-flap="r"]', { rotationY: 112, duration: 1.2, ease: 'power2.inOut' }, 2.75)
+      // Beat 4: through the tunnel of words, which turns as you go.
+        .fromTo(tunnel, { z: () => -depth() * 0.5, rotationZ: 0 },
+          { z: () => depth() * (narrow ? 0.18 : 0.22), rotationZ: narrow ? 8 : 38, duration: 4.2, ease: 'power1.inOut' }, 2.9)
+        .fromTo(note, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5 }, 3.4)
+        .to(note, { opacity: 0, duration: 0.4 }, 6.1)
+      // Beat 5: the letters of SELECTED WORK land and the page lets go.
+        .to(tunnel, { opacity: 0.4, duration: 0.8 }, 6.6)
+        .to(letters, { x: 0, y: 0, rotation: 0, opacity: 1, duration: 1.1, ease: 'back.out(1.4)', stagger: 0.04 }, 6.5)
+        .to({}, { duration: 0.4 });
+
+      return () => { gsap.set([win, tunnel, letters, note, ...pages], { clearProps: 'all' }); };
+    });
+  }
+</script>
+
+<style>
+  .threshold {
+    position: relative;
+    --tw: calc(100vw - 2 * var(--frame-inset));
+    --th: calc(100svh - 2 * var(--frame-inset));
+    --sq: 118vmax; /* the tunnel's square cross-section, wider than the window so it fills while turning */
+    --depth: 3200px;
+  }
+
+  .th-stage {
+    position: relative;
+    height: 100svh;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  /* Reachable for the whole pinned stretch, not only on the first screen */
+  .th-skip {
+    position: absolute;
+    z-index: 20;
+    right: calc(var(--gutter) + var(--frame-inset));
+    bottom: calc(var(--space-3) + var(--frame-inset));
+    padding: 0.55rem 1rem;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    background: var(--paper);
+    font-size: var(--step-small);
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color var(--dur-fast) var(--ease-calm), transform var(--dur-fast) var(--ease-bounce), var(--press-t);
+  }
+
+  .th-skip:hover {
+    background: var(--butter);
+    color: var(--ink);
+    transform: translateY(-2px);
+  }
+
+  .th-skip:active {
+    scale: 0.97;
+    transition-duration: 90ms;
+  }
+
+  .th-scene {
+    position: absolute;
+    inset: 0;
+    perspective: 900px;
+    transform-style: preserve-3d;
+  }
+
+  /* Sketchbook pages: visible only in the live sequence */
+  .th-page {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: clamp(7rem, 13vw, 11rem);
+    aspect-ratio: 3 / 4;
+    margin: calc(clamp(7rem, 13vw, 11rem) * -0.666) 0 0 calc(clamp(7rem, 13vw, 11rem) * -0.5);
+    display: none;
+    place-items: center;
+    background:
+      repeating-linear-gradient(to bottom, transparent 0 1.1rem, color-mix(in srgb, var(--ink) 12%, transparent) 1.1rem calc(1.1rem + 1px));
+    border: 1px solid var(--rule);
+    box-shadow: var(--shadow-print);
+    color: var(--sage);
+    background-color: var(--page-bg, var(--print));
+    transform: translate3d(var(--px), var(--py), var(--pz)) rotate(var(--pr));
+  }
+
+  .th-page:nth-child(6n + 2) { --page-bg: var(--rose); }
+  .th-page:nth-child(6n + 3) { --page-bg: var(--butter); }
+  .th-page:nth-child(6n + 4) { --page-bg: var(--mint); }
+  .th-page:nth-child(6n + 6) { --page-bg: var(--coral); }
+
+  .th-page .hand {
+    font-size: 1.7rem;
+    background: var(--print);
+    color: var(--cobalt);
+    padding: 0 var(--space-1);
+  }
+
+  /* The paper window */
+  .th-window {
+    position: relative;
+    width: min(70vw, 60rem);
+    aspect-ratio: 16 / 10;
+    margin: var(--space-4) auto 0;
+    overflow: hidden;
+    perspective: 700px;
+    background: var(--butter);
+    border: 8px solid var(--cobalt);
+    transform-origin: 50% 50%;
+  }
+
+  .th-tunnel {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0;
+    height: 0;
+    transform-style: preserve-3d;
+    transform: translateZ(calc(var(--depth) * -0.15));
+  }
+
+  .th-wall {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: var(--sq);
+    height: var(--depth);
+    margin: calc(var(--depth) / -2) 0 0 calc(var(--sq) / -2);
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: space-around;
+    align-items: center;
+    background: var(--wall, var(--paper-deep));
+    color: var(--wall-ink, var(--ink));
+    outline: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
+  }
+
+  .th-wall::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(to bottom, transparent 0 7rem, color-mix(in srgb, var(--ink) 14%, transparent) 7rem calc(7rem + 2px));
+  }
+
+  /* Four walls: the floor, then the same plane turned a quarter at a time around the tunnel's axis */
+  .th-wall--0 { --wall: var(--butter); }
+  .th-wall--1 { --wall: var(--rose); }
+  .th-wall--2 { --wall: var(--cobalt); --wall-ink: var(--paper); }
+  .th-wall--3 { --wall: var(--mint); }
+
+  .th-wall--0 { transform: rotateZ(0deg) translateY(calc(var(--sq) / 2)) rotateX(90deg); }
+  .th-wall--1 { transform: rotateZ(90deg) translateY(calc(var(--sq) / 2)) rotateX(90deg); }
+  .th-wall--2 { transform: rotateZ(180deg) translateY(calc(var(--sq) / 2)) rotateX(90deg); }
+  .th-wall--3 { transform: rotateZ(270deg) translateY(calc(var(--sq) / 2)) rotateX(90deg); }
+
+  .th-word {
+    position: relative;
+    font-family: var(--font-display);
+    font-weight: 750;
+    font-stretch: 80%;
+    font-size: clamp(5rem, 11vw, 11rem);
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: inherit;
+    white-space: nowrap;
+  }
+
+  .th-word--blue {
+    color: var(--coral);
+  }
+
+  .th-wall--2 .th-word--blue {
+    color: var(--butter);
+  }
+
+  .th-end {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: var(--sq);
+    height: var(--sq);
+    margin: calc(var(--sq) / -2) 0 0 calc(var(--sq) / -2);
+    display: grid;
+    place-items: center;
+    transform: translateZ(calc(var(--depth) / -2));
+    background: var(--paper);
+  }
+
+  .th-end :global(.th-end-spark) {
+    width: 9%;
+    color: var(--cobalt);
+  }
+
+  .th-flap {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50%;
+    background:
+      repeating-linear-gradient(to bottom, transparent 0 1.6rem, color-mix(in srgb, var(--ink) 14%, transparent) 1.6rem calc(1.6rem + 1px)),
+      var(--coral);
+    backface-visibility: hidden;
+  }
+
+  .th-flap--l {
+    left: 0;
+    transform-origin: 0 50%;
+    transform: rotateY(-72deg);
+    border-right: 1px solid var(--rule);
+  }
+
+  .th-flap--r {
+    right: 0;
+    transform-origin: 100% 50%;
+    transform: rotateY(72deg);
+    border-left: 1px solid var(--rule);
+  }
+
+  .th-note {
+    display: none;
+  }
+
+  .th-note-draft {
+    color: var(--ink-soft);
+    font-size: 0.8em;
+  }
+
+  .th-title {
+    width: 100%;
+    max-width: var(--container);
+    margin: var(--space-5) auto 0;
+    padding-inline: calc(var(--gutter) + var(--frame-inset));
+    font-size: clamp(3.25rem, 10vw, 9.5rem);
+    font-weight: 780;
+    font-stretch: 80%;
+    letter-spacing: -0.045em;
+    line-height: 1;
+  }
+
+  .th-title-letters {
+    display: inline-flex;
+    flex-wrap: wrap;
+  }
+
+  .tl {
+    display: inline-block;
+  }
+
+  .tl--space {
+    width: 0.28em;
+  }
+
+  /* Still version (no script, or reduced motion): a composed illustration, not a pinned stage */
+  .threshold:not(.is-live) .th-stage {
+    height: auto;
+    padding-top: var(--space-6);
+  }
+
+  /* Live version */
+  .threshold.is-live .th-page {
+    display: grid;
+  }
+
+  .threshold.is-live .th-window {
+    position: absolute;
+    inset: var(--frame-inset);
+    width: auto;
+    aspect-ratio: auto;
+    margin: 0;
+    border-width: 6px;
+  }
+
+  .threshold.is-live .th-flap--l,
+  .threshold.is-live .th-flap--r {
+    transform: none;
+  }
+
+  .threshold.is-live .th-tunnel {
+    transform: none;
+  }
+
+  .threshold.is-live .th-note {
+    display: block;
+    position: absolute;
+    left: calc(var(--gutter) + var(--frame-inset) + var(--space-2));
+    top: calc(var(--frame-inset) + 8.5rem);
+    z-index: 2;
+    margin: 0;
+    padding: var(--space-1) var(--space-2);
+    background: var(--paper);
+    transform: rotate(-3deg);
+    font-size: 1.7rem;
+    opacity: 0;
+  }
+
+  .threshold.is-live .th-title {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--frame-inset) + var(--space-4));
+    margin: 0 auto;
+    z-index: 2;
+  }
+
+  .threshold.is-live .th-title .tl {
+    text-shadow: 0 0 0.4em var(--butter), 0 0 0.15em var(--butter);
+  }
+
+  @media (max-width: 760px) {
+    .threshold {
+      --sq: 150vmax;
+      --depth: 2600px;
+    }
+
+    .th-page:nth-child(n + 5) {
+      display: none !important;
+    }
+
+    .th-window {
+      width: 100%;
+    }
+  }
+</style>

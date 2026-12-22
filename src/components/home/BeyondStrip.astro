@@ -1,0 +1,243 @@
+---
+import { beyond } from '../../lib/site';
+import Sticker from '../site/Sticker.astro';
+---
+<section class="bs band band--cobalt" aria-labelledby="bs-title">
+  <div class="bs-head wrap">
+    <h2 id="bs-title" class="bs-title">Beyond design</h2>
+    <Sticker name="cup" width="clamp(4rem, 6vw, 5.5rem)" rotate={-12} class="bs-sticker" />
+    <p class="bs-lede">Cafés, food, and the small things I notice on the way somewhere else.</p>
+  </div>
+
+  <div class="bs-track" tabindex="0" role="region" aria-label="Photographs from everyday life. Scroll sideways to see more." data-cursor="Drag" data-bs-track>
+    <ul class="bs-row">
+      {beyond.map((p, i) => (
+        <li class="bs-item" style={`--tilt:${[-3, 2.5, -1.5, 3, -2.5, 1.5, -2, 2][i % 8]}deg;--lift:${[0, 2.5, 0.5, 3.5, 1, 2, 0, 3][i % 8]}rem`}>
+          <figure class="bs-print" data-bs-print>
+            <span class="bs-tape" aria-hidden="true"></span>
+            <img src={p.src} alt={p.alt} loading="lazy" decoding="async" draggable="false" />
+            <figcaption class="hand">{p.caption}</figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <div class="bs-foot wrap">
+    <a class="bs-link" href="/about#beyond-design">More of life off the screen</a>
+  </div>
+</section>
+
+<script>
+  import { gsap } from 'gsap';
+
+  // Warp: as the strip moves, prints near its edges turn on their vertical axis toward the
+  // middle, so the row reads as a curved wall you are standing inside. The centre stays flat
+  // and readable. Off under reduced motion.
+  {
+    const strip = document.querySelector<HTMLElement>('[data-bs-track]');
+    if (strip && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const items = [...strip.querySelectorAll<HTMLElement>('.bs-item')];
+      let queued = false;
+      const warp = () => {
+        queued = false;
+        const box = strip.getBoundingClientRect();
+        const mid = box.left + box.width / 2;
+        const half = box.width / 2;
+        items.forEach((el) => {
+          const r = el.getBoundingClientRect();
+          const d = (r.left + r.width / 2 - mid) / half; // -1 at the left edge, 1 at the right
+          const a = Math.min(1, Math.max(0, (Math.abs(d) - 0.3) / 0.7));
+          const k = a * a * (3 - 2 * a); // smoothstep
+          el.style.setProperty('--warp-y', `${(-Math.sign(d) * k * 32).toFixed(2)}deg`);
+          el.style.setProperty('--warp-z', `${(-k * 60).toFixed(1)}px`);
+        });
+      };
+      const queue = () => { if (!queued) { queued = true; requestAnimationFrame(warp); } };
+      strip.addEventListener('scroll', queue, { passive: true });
+      addEventListener('resize', queue);
+      new IntersectionObserver(([e]) => { if (e.isIntersecting) queue(); }).observe(strip);
+    }
+  }
+
+  const track = document.querySelector<HTMLElement>('[data-bs-track]');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (track && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    // Drag to browse, like sliding prints across a desk. The prints sway against the direction of travel.
+    const prints = [...track.querySelectorAll<HTMLElement>('[data-bs-print]')];
+    const sway = prints.map((p) => gsap.quickTo(p, 'rotation', { duration: 0.8, ease: 'elastic.out(1, 0.5)' }));
+    let down = false, startX = 0, startScroll = 0, lastX = 0, v = 0, moved = 0, coast = 0;
+
+    track.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      down = true; moved = 0; startX = lastX = e.clientX; startScroll = track.scrollLeft; v = 0;
+      cancelAnimationFrame(coast);
+      track.setPointerCapture(e.pointerId);
+      track.classList.add('is-dragging');
+    });
+    track.addEventListener('pointermove', (e) => {
+      if (!down) return;
+      const dx = e.clientX - startX;
+      moved = Math.max(moved, Math.abs(dx));
+      track.scrollLeft = startScroll - dx;
+      v = e.clientX - lastX; lastX = e.clientX;
+      if (!still) sway.forEach((s) => s(gsap.utils.clamp(-6, 6, -v * 0.35)));
+    });
+    const release = () => {
+      if (!down) return;
+      down = false;
+      track.classList.remove('is-dragging');
+      sway.forEach((s) => s(0));
+      if (still) return;
+      const glide = () => {
+        v *= 0.94;
+        track.scrollLeft -= v;
+        if (Math.abs(v) > 0.4) coast = requestAnimationFrame(glide);
+      };
+      coast = requestAnimationFrame(glide);
+    };
+    track.addEventListener('pointerup', release);
+    track.addEventListener('pointercancel', release);
+    track.addEventListener('click', (e) => { if (moved > 6) e.preventDefault(); }, true);
+  }
+</script>
+
+<style>
+  .bs {
+    padding-block: var(--space-6);
+  }
+
+  .bs-head {
+    position: relative;
+  }
+
+  .bs :global(.bs-sticker) {
+    left: 42%;
+    top: -1rem;
+  }
+
+  .bs-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--gutter);
+    align-items: end;
+  }
+
+  .bs-title {
+    font-size: var(--step-1);
+  }
+
+  .bs-lede {
+    max-width: 34ch;
+    font-size: var(--step-3);
+    line-height: 1.45;
+    justify-self: end;
+  }
+
+  .bs-track {
+    margin-top: var(--space-4);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    cursor: grab;
+    padding-block: var(--space-4) var(--space-5);
+  }
+
+  .bs-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .bs-track.is-dragging {
+    cursor: grabbing;
+    user-select: none;
+  }
+
+  .bs-track:focus-visible {
+    outline-offset: -6px;
+  }
+
+  .bs-row {
+    display: flex;
+    align-items: flex-start;
+    gap: clamp(1.5rem, 3vw, 3rem);
+    width: max-content;
+    margin: 0;
+    padding: 0 calc(var(--gutter) + var(--frame-inset) + var(--space-2));
+    list-style: none;
+  }
+
+  .bs-item {
+    margin-top: var(--lift);
+    /* --warp-*: set by the script; prints past the middle third curl round, like pages on a drum */
+    transform: perspective(1100px) rotateY(var(--warp-y, 0deg)) translateZ(var(--warp-z, 0px)) rotate(var(--tilt));
+  }
+
+  .bs-print {
+    position: relative;
+    margin: 0;
+    padding: var(--space-2) var(--space-2) 0;
+    background: var(--print);
+    box-shadow: var(--shadow-print);
+    transform-origin: 50% 0;
+  }
+
+  .bs-print img {
+    height: clamp(15rem, 30vw, 22rem);
+    width: auto;
+    max-width: none;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .bs-print figcaption {
+    padding: var(--space-1) 0 var(--space-2);
+    font-size: 1.6rem;
+    color: var(--cobalt);
+  }
+
+  .bs-tape {
+    position: absolute;
+    top: -0.8rem;
+    left: 50%;
+    width: 4.5rem;
+    height: 1.5rem;
+    translate: -50% 0;
+    rotate: -4deg;
+    background: var(--tape);
+  }
+
+  .bs-foot {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .bs-link {
+    font-weight: 700;
+    color: var(--paper);
+    text-decoration-color: var(--butter);
+    text-decoration-thickness: 2px;
+  }
+
+  @media (max-width: 760px) {
+    .bs-head {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--space-2);
+    }
+
+    .bs-lede {
+      justify-self: start;
+    }
+
+    .bs-track {
+      scroll-snap-type: x mandatory;
+    }
+
+    .bs-item {
+      scroll-snap-align: center;
+    }
+
+    .bs-foot {
+      justify-content: flex-start;
+    }
+  }
+</style>

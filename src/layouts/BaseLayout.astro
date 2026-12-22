@@ -1,11 +1,12 @@
 ---
 import '@fontsource-variable/bricolage-grotesque/standard.css';
 import '@fontsource-variable/manrope';
-import '@fontsource/instrument-serif/400-italic.css';
 import '@fontsource/reenie-beanie';
 import '../styles/global.css';
 import Nav from '../components/site/Nav.astro';
 import Footer from '../components/site/Footer.astro';
+import ToTop from '../components/site/ToTop.astro';
+import Cursor from '../components/site/Cursor.astro';
 import { site } from '../lib/site';
 
 interface Props {
@@ -21,16 +22,20 @@ const canonical = new URL(Astro.url.pathname, site.url);
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="theme-color" content="#F1EEE5" />
+    <meta name="theme-color" content="#FFF8EC" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:type" content="website" />
+    <style is:global>
+      html, body { overflow-x: clip; }
+    </style>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -39,5 +44,7 @@ const canonical = new URL(Astro.url.pathname, site.url);
       <slot />
     </main>
     <Footer />
+    <ToTop />
+    <Cursor />
   </body>
 </html>

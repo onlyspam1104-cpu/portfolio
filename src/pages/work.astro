@@ -1,122 +1,390 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { projects } from '../lib/site';
+import Sticker from '../components/site/Sticker.astro';
+import Cut from '../components/site/Cut.astro';
+import { projects, playground, projectFilters } from '../lib/site';
 ---
 <BaseLayout title="Work" description="Case studies in UX research, product design and visual exploration by Urja Morendha.">
-  <header class="page-head wrap">
-    <h1>Work</h1>
-    <p class="lede">Eight case studies, from first questions to tested screens.</p>
+  <header class="page-head wrap wk-head">
+    <h1><Cut tone="butter" tilt={-3}>Work</Cut></h1>
+    <p class="lede">Seven case studies, from first questions to tested screens.</p>
+    <Sticker name="magnifier" width="clamp(4rem, 7vw, 6rem)" rotate={12} class="wk-sticker" />
   </header>
 
   <section class="wrap" aria-label="Case studies">
-    <ol class="work-list">
+    <div class="wk-filters" role="group" aria-label="Filter case studies" data-filters hidden>
+      <button class="wk-chip" type="button" aria-pressed="true" data-filter="all">All <span class="wk-chip-n">{projects.length}</span></button>
+      {projectFilters.map((f) => (
+        <button class="wk-chip" type="button" aria-pressed="false" data-filter={f.id}>
+          {f.label} <span class="wk-chip-n">{projects.filter((p) => p.tags.includes(f.id)).length}</span>
+        </button>
+      ))}
+      <p class="visually-hidden" role="status" aria-live="polite" data-filter-status></p>
+    </div>
+    <ol class="wk-grid" data-work-grid>
       {projects.map((p, i) => (
-        <li class="work-row">
-          <span class="work-num">{String(i + 1).padStart(2, '0')}</span>
-          <span class="work-title">
-            {p.title}
-            {p.locked && (
-              <span class="work-lock" title="Password protected">
-                <svg width="13" height="15" viewBox="0 0 13 15" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="1" y="6.5" width="11" height="7.5" rx="1.5" /><path d="M3.5 6.5V4.5a3 3 0 0 1 6 0v2" /></svg>
-                <span class="visually-hidden">Password protected</span>
+        <li class={`wk-card wk-card--${p.tone}`} data-tags={p.tags.join(' ')}>
+          <a class="wk-link" href={`/work/${p.slug}`} data-cursor="View">
+            <span class="wk-media">
+              {p.cover ? (
+                <img src={p.cover.src} alt={p.cover.alt} width={p.cover.w} height={p.cover.h} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
+              ) : (
+                <span class="wk-type" aria-hidden="true">{p.title}</span>
+              )}
+            </span>
+            <span class="wk-meta">
+              <span class="wk-num">{String(i + 1).padStart(2, '0')}</span>
+              <span class="wk-title">
+                {p.title}
+                {p.locked && (
+                  <span class="wk-lock">
+                    <svg width="13" height="15" viewBox="0 0 13 15" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="1" y="6.5" width="11" height="7.5" rx="1.5" /><path d="M3.5 6.5V4.5a3 3 0 0 1 6 0v2" /></svg>
+                    <span class="visually-hidden">Password protected</span>
+                  </span>
+                )}
               </span>
-            )}
-          </span>
-          <span class="work-kind">{p.kind}</span>
-          <span class="work-year">{p.year}</span>
+              <span class="wk-kind">{p.kind}, {p.year}</span>
+            </span>
+          </a>
         </li>
       ))}
     </ol>
-    <p class="note placeholder">Placeholder. Each row becomes a card that opens its case study in stages 5 and 6.</p>
   </section>
 
-  <section class="wrap playground" aria-labelledby="pg">
-    <h2 id="pg">Playground</h2>
-    <p class="pg-lede">Type, posters, packaging and half-finished ideas.</p>
-    <div class="placeholder pg-box">Placeholder. The sketchbook grid arrives in stage 5.</div>
+  <section class="band band--butter pl-band band--flush-end" id="playground" aria-labelledby="pg">
+    <div class="wrap">
+      <h2 id="pg">Playground</h2>
+      <p class="pl-lede">Type, posters, kits and studies made between the case studies.</p>
+      <ul class="pl-grid">
+        {playground.map((x) => (
+          <li class={`pl-item ${x.img ? '' : `pl-item--text band--${x.tone}`}`}>
+            {x.img && <img src={x.img} alt={x.alt} width={x.w} height={x.h} loading="lazy" decoding="async" />}
+            <p class="pl-title">{x.href ? <a href={x.href} rel="noopener">{x.title}</a> : x.title}</p>
+            <p class="pl-kind">{x.kind}</p>
+            <p class="pl-line">{x.line}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
   </section>
 </BaseLayout>
 
+<script>
+  import { gsap } from 'gsap';
+  import { Flip } from 'gsap/Flip';
+  gsap.registerPlugin(Flip);
+
+  const bar = document.querySelector<HTMLElement>('[data-filters]');
+  const grid = document.querySelector<HTMLElement>('[data-work-grid]');
+  if (bar && grid) {
+    bar.hidden = false; // filters only appear when the script can run them
+    const chips = [...bar.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    const cards = [...grid.querySelectorAll<HTMLElement>('.wk-card')];
+    const live = bar.querySelector<HTMLElement>('[data-filter-status]');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const twoCol = matchMedia('(min-width: 641px)');
+
+    const restagger = () => {
+      const shown = cards.filter((c) => !c.hidden);
+      cards.forEach((c) => c.classList.remove('is-low'));
+      if (twoCol.matches) shown.forEach((c, i) => { if (i % 4 === 1 || i % 4 === 2) c.classList.add('is-low'); });
+    };
+
+    const apply = (id: string) => {
+      const state = Flip.getState(cards);
+      // Hold the grid's height before anything is hidden, so the page (and your scroll
+      // position) never jumps while the cards move. Released when the move ends.
+      if (!still) grid.style.minHeight = `${grid.offsetHeight}px`;
+      cards.forEach((c) => { c.hidden = id !== 'all' && !(c.dataset.tags || '').split(' ').includes(id); });
+      grid.classList.toggle('is-filtered', id !== 'all');
+      restagger();
+      chips.forEach((ch) => ch.setAttribute('aria-pressed', String(ch.dataset.filter === id)));
+      const n = cards.filter((c) => !c.hidden).length;
+      if (live) live.textContent = `Showing ${n} of ${cards.length} case studies.`;
+      if (still) return;
+      Flip.from(state, {
+        duration: 0.32,
+        ease: 'power2.out',
+        absolute: true,
+        onComplete: () => { grid.style.minHeight = ''; },
+        onInterrupt: () => { grid.style.minHeight = ''; },
+        onEnter: (els) => gsap.fromTo(els, { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.32, ease: 'power2.out' }),
+        onLeave: (els) => gsap.to(els, { opacity: 0, scale: 0.96, duration: 0.2, ease: 'power1.in' }),
+      });
+    };
+
+    chips.forEach((ch) => ch.addEventListener('click', () => {
+      if (ch.getAttribute('aria-pressed') === 'true') return;
+      apply(ch.dataset.filter || 'all');
+    }));
+    twoCol.addEventListener('change', restagger);
+  }
+</script>
+
 <style>
-  .work-list {
+  .wk-head {
+    position: relative;
+  }
+
+  .wk-head :global(.wk-sticker) {
+    right: calc(var(--gutter) + var(--frame-inset));
+    bottom: 0;
+  }
+
+  .wk-grid {
     list-style: none;
     margin: 0;
     padding: 0;
-    border-top: 1px solid var(--ink);
-  }
-
-  .work-row {
     display: grid;
-    grid-template-columns: 3rem minmax(0, 1.4fr) minmax(0, 1fr) 4rem;
-    align-items: baseline;
-    gap: var(--space-2);
-    padding: 1.1rem 0;
-    border-bottom: 1px solid var(--rule);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5) var(--gutter);
   }
 
-  .work-num,
-  .work-year {
+  /* Staggered rhythm: the right-hand column sits lower. JS recomputes it over the visible cards. */
+  .wk-card:nth-child(4n + 2),
+  .wk-card:nth-child(4n + 3),
+  .wk-card.is-low {
+    margin-top: var(--space-4);
+  }
+
+  .wk-grid.is-filtered .wk-card:not(.is-low) {
+    margin-top: 0;
+  }
+
+  .wk-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin-bottom: var(--space-4);
+  }
+
+  .wk-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0 1.1rem;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink);
+    font: 650 1rem/1 var(--font-body);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--dur-micro) var(--ease-snap), color var(--dur-micro) var(--ease-snap), var(--press-t);
+  }
+
+  .wk-chip:hover {
+    background: var(--butter);
+  }
+
+  .wk-chip[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .wk-chip:focus-visible {
+    outline: 3px solid var(--cobalt);
+    outline-offset: 3px;
+  }
+
+  .wk-chip-n {
+    min-width: 1.5rem;
+    padding: 0.2rem 0.4rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, currentColor 14%, transparent);
     font-size: var(--step-small);
-    font-weight: 650;
-    color: var(--ink-soft);
     font-variant-numeric: tabular-nums;
+    text-align: center;
   }
 
-  .work-year {
-    text-align: right;
+  .wk-card--butter { --tone: var(--butter); --tone-ink: var(--ink); }
+  .wk-card--rose { --tone: var(--rose); --tone-ink: var(--ink); }
+  .wk-card--mint { --tone: var(--mint); --tone-ink: var(--ink); }
+  .wk-card--coral { --tone: var(--coral); --tone-ink: var(--ink); }
+  .wk-card--cobalt { --tone: var(--cobalt); --tone-ink: var(--paper); }
+
+  .wk-link {
+    display: block;
+    text-decoration: none;
+    color: var(--ink);
   }
 
-  .work-title {
+  .wk-media {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    padding: clamp(1rem, 3vw, 2.25rem);
+    border-radius: 8px;
+    background: var(--tone);
+    color: var(--tone-ink);
+    overflow: hidden;
+  }
+
+  .wk-media img {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    border-radius: 4px;
+    box-shadow: var(--shadow-print);
+  }
+
+  .wk-type {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4.5vw, 4rem);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 0.95;
+    text-align: center;
+    overflow-wrap: break-word;
+    min-width: 0;
+  }
+
+  .wk-media {
+    transition: transform var(--dur-base) var(--ease-bounce);
+  }
+
+  .wk-link:hover .wk-media {
+    transform: rotate(-1deg) translateY(-4px);
+  }
+
+  .wk-link:focus-visible {
+    outline: 3px solid var(--cobalt);
+    outline-offset: 6px;
+    border-radius: 8px;
+  }
+
+  .wk-meta {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.2rem var(--space-2);
+    margin-top: var(--space-2);
+  }
+
+  .wk-num {
+    grid-row: span 2;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-decoration: underline 3px var(--tone);
+    text-underline-offset: 0.3em;
+  }
+
+  .wk-title {
     font-family: var(--font-display);
     font-size: var(--step-2);
     font-weight: 650;
     letter-spacing: -0.03em;
     line-height: 1.05;
+    overflow-wrap: break-word;
+    min-width: 0;
   }
 
-  .work-lock {
+  .wk-lock {
     display: inline-flex;
     vertical-align: 0.35em;
     margin-left: 0.35em;
     color: var(--cobalt);
   }
 
-  .work-kind {
+  .wk-kind {
     color: var(--ink-soft);
   }
 
-  .note {
-    margin-top: var(--space-3);
-    justify-items: start;
-    border-radius: 6px;
+  .pl-band {
+    margin-top: var(--space-7);
+    padding-block: var(--space-6);
   }
 
-  .playground {
-    margin-top: var(--space-6);
-  }
-
-  .playground h2 {
+  .pl-band h2 {
     font-size: var(--step-1);
   }
 
-  .pg-lede {
+  .pl-lede {
     margin-top: var(--space-1);
+    font-size: var(--step-3);
+  }
+
+  .pl-grid {
+    list-style: none;
+    margin: var(--space-5) 0 0;
+    padding: 0;
+    columns: 3 16rem;
+    column-gap: var(--gutter);
+  }
+
+  .pl-item {
+    break-inside: avoid;
+    margin-bottom: var(--space-4);
+    padding: 0.75rem 0.75rem 1rem;
+    background: var(--print);
+    border-radius: 6px;
+    box-shadow: var(--shadow-print);
+  }
+
+  .pl-item:nth-child(odd) {
+    rotate: -1.2deg;
+  }
+
+  .pl-item:nth-child(even) {
+    rotate: 1deg;
+  }
+
+  .pl-item--text {
+    padding: var(--space-3);
+    background: var(--band);
+  }
+
+  .pl-item img {
+    width: 100%;
+    height: auto;
+    border-radius: 3px;
+  }
+
+  .pl-title {
+    margin-top: var(--space-1);
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+
+  .pl-title a:hover {
+    color: var(--cobalt);
+  }
+
+  .pl-kind {
+    font-size: var(--step-small);
     color: var(--ink-soft);
   }
 
-  .pg-box {
-    margin-top: var(--space-4);
-    min-height: 40vh;
-    border-radius: 6px;
+  .pl-item--text .pl-kind {
+    color: var(--ink);
+  }
+
+  .pl-line {
+    margin-top: 0.4rem;
   }
 
   @media (max-width: 640px) {
-    .work-row {
-      grid-template-columns: 2.2rem 1fr auto;
+    .wk-grid {
+      grid-template-columns: minmax(0, 1fr);
     }
 
-    .work-kind {
-      grid-column: 2 / -1;
+    .wk-card:nth-child(4n + 2),
+    .wk-card:nth-child(4n + 3),
+    .wk-card.is-low {
+      margin-top: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wk-media {
+      transition: none;
+    }
+
+    .wk-link:hover .wk-media {
+      transform: none;
     }
   }
 </style>

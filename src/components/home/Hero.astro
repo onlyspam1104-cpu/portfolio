@@ -1,0 +1,604 @@
+---
+import { contact } from '../../lib/site';
+---
+<section class="cx" aria-labelledby="hero-h" data-cx>
+  <canvas class="cx-canvas" aria-hidden="true" data-cx-canvas></canvas>
+  <canvas class="cx-glitter" aria-hidden="true" data-cx-glitter></canvas>
+
+  <div class="cx-in wrap">
+    <!-- With WebGL on, the canvas draws these letters so the crystal can bend them; this copy
+         stays for screen readers and measuring, and shows when WebGL or scripts are off. -->
+    <h1 id="hero-h" class="cx-name" data-cx-word>
+      <span class="cx-line" data-cx-line>Urja</span>
+      <span class="cx-line" data-cx-line>Morendha</span>
+      <span class="cx-star" aria-hidden="true" data-cx-star></span>
+    </h1>
+    <div class="cx-row">
+      <p class="cx-role">Product designer and researcher</p>
+      <div class="cx-side">
+        <p class="cx-lead">
+          I turn messy research into flows that feel simple, then test them with real people.
+        </p>
+        <div class="cx-actions">
+          <a class="cx-btn cx-btn--primary press" href="#work-list">See my work</a>
+          <a class="cx-btn cx-btn--secondary press" href={`mailto:${contact.email}`}>Write to me</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap } from 'gsap';
+
+  const root = document.querySelector<HTMLElement>('[data-cx]');
+  const canvas = root?.querySelector<HTMLCanvasElement>('[data-cx-canvas]');
+  const word = root?.querySelector<HTMLElement>('[data-cx-word]');
+
+  const VERT = `attribute vec2 a; void main(){ gl_Position = vec4(a, 0.0, 1.0); }`;
+
+  // A glass version of the four-point spark from Urja's monogram: the star outline,
+  // drawn out to a double pyramid so it is cut into facets like a gem. Ray-marched,
+  // refracted once in and once out, with a little dispersion so the wordmark behind
+  // it splits at the edges.
+  const FRAG = `
+precision highp float;
+uniform sampler2D uTex;
+uniform vec2 uRes;
+uniform vec2 uC;
+uniform float uS;
+uniform float uScale;
+uniform mat3 uR;   // world -> object
+uniform mat3 uRi;  // object -> world
+uniform vec2 uP;    // pointer, GL pixels
+uniform float uPr;  // dissolve radius, pixels
+uniform float uDis; // dissolve strength, 0 to 1
+uniform float uT;   // time, for the sparkle
+
+float sdStar(vec2 p, float r, float m) {
+  const float an = 0.7853982;
+  float en = 3.1415927 / m;
+  vec2 acs = vec2(cos(an), sin(an));
+  vec2 ecs = vec2(cos(en), sin(en));
+  float bn = mod(atan(p.x, p.y), 2.0 * an) - an;
+  p = length(p) * vec2(cos(bn), abs(sin(bn)));
+  p -= r * acs;
+  p += ecs * clamp(-dot(p, ecs), 0.0, r * acs.y / ecs.y);
+  return length(p) * sign(p.x);
+}
+
+float map(vec3 p) {
+  p /= uScale;
+  float h = 0.55;
+  float k = max(1.0 - abs(p.z) / h, 0.03);
+  float d = sdStar(p.xy / k, 1.0, 2.35) * k;
+  d = max(d, abs(p.z) - h);
+  return (d - 0.02) * uScale;
+}
+
+vec3 nrm(vec3 p) {
+  const vec2 e = vec2(0.0015, -0.0015);
+  return normalize(e.xyy * map(p + e.xyy) + e.yyx * map(p + e.yyx) + e.yxy * map(p + e.yxy) + e.xxx * map(p + e.xxx));
+}
+
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+
+vec3 env(vec3 d) {
+  float up = smoothstep(-0.3, 0.9, d.y);
+  // A warm studio: rose below, cream above, so reflections read against the cobalt ground
+  vec3 c = mix(vec3(1.0, 0.68, 0.76), vec3(1.0, 0.98, 0.93), up);
+  c += vec3(1.0, 0.86, 0.4) * pow(max(dot(d, normalize(vec3(0.7, 0.3, -0.6))), 0.0), 18.0) * 0.6;
+  return c;
+}
+
+vec3 bg(vec2 px) { return texture2D(uTex, px / uRes).rgb; }
+
+void main() {
+  vec2 frag = gl_FragCoord.xy;
+  vec3 back = bg(frag);
+  vec2 uv = (frag - uC) / uS;
+  if (uScale < 0.01 || length(uv) > 1.35 * uScale) { gl_FragColor = vec4(back, 1.0); return; }
+
+  vec3 ro = uR * vec3(0.0, 0.0, -5.0);
+  vec3 rd = uR * normalize(vec3(uv, 5.0));
+  float t = 3.4; bool hit = false; vec3 p = ro;
+  for (int i = 0; i < 72; i++) {
+    p = ro + rd * t;
+    float d = map(p);
+    if (d < 0.0008) { hit = true; break; }
+    t += d * 0.6;
+    if (t > 6.8) break;
+  }
+  if (!hit) { gl_FragColor = vec4(back, 1.0); return; }
+
+  vec3 n = nrm(p);
+  float fres = 0.04 + 0.96 * pow(1.0 - max(dot(-rd, n), 0.0), 4.0);
+  vec3 refl = env(uRi * reflect(rd, n));
+
+  vec3 rd2 = refract(rd, n, 1.0 / 1.5);
+  vec3 q = p - n * 0.01;
+  float t2 = 0.0;
+  for (int i = 0; i < 48; i++) {
+    float d = -map(q + rd2 * t2);
+    if (d < 0.0008) break;
+    t2 += max(d * 0.7, 0.004);
+  }
+  vec3 pe = q + rd2 * t2;
+  vec3 n2 = -nrm(pe);
+  vec3 rd3 = refract(rd2, n2, 1.5);
+  if (dot(rd3, rd3) < 0.01) rd3 = reflect(rd2, n2);
+
+  vec3 pw = uRi * pe;
+  vec3 dw = uRi * rd3;
+  float s = (0.7 - pw.z) / max(dw.z, 0.25);
+  vec2 off = (pw.xy + dw.xy * s) - uv;
+  vec3 col = vec3(
+    bg(uC + (uv + off * 1.07) * uS).r,
+    bg(uC + (uv + off) * uS).g,
+    bg(uC + (uv + off * 0.93) * uS).b
+  );
+  // Pearl glass: a rose-cream body tint, plus a thin-film shimmer that shifts with the angle
+  col = col * 0.3 + vec3(1.0, 0.82, 0.8) * 0.62;
+  vec3 irid = 0.5 + 0.5 * cos(6.2832 * (dot(n, -rd) * 1.6 + vec3(0.0, 0.33, 0.67)));
+  col += irid * 0.14;
+
+  vec3 L = uR * normalize(vec3(-0.5, 0.8, -0.6));
+  float spec = pow(max(dot(reflect(rd, n), L), 0.0), 70.0);
+  float edge = smoothstep(0.65, 1.0, 1.0 - abs(dot(n, n2)));
+  vec3 glass = mix(col, refl, fres * 0.8) + spec * 1.1 + edge * 0.22;
+
+  // Under the pointer the glass comes apart into glitter: it thins to the ground behind,
+  // and what is left of it breaks into twinkling specks.
+  float near = smoothstep(uPr, uPr * 0.25, length(frag - uP)) * uDis;
+  vec2 cell = floor(frag / 3.0);
+  float g = hash(cell + floor(uT * 12.0));
+  float speck = step(0.93 - near * 0.1, g) * near;
+  vec3 outc = mix(glass, back, near * 0.9) + speck * mix(vec3(1.0, 0.85, 0.4), vec3(1.0), hash(cell));
+  gl_FragColor = vec4(outc, 1.0);
+}`;
+
+  if (root && canvas && word) {
+    const gl = canvas.getContext('webgl', { antialias: false, alpha: false, premultipliedAlpha: false });
+    if (gl) start(gl, root, canvas, word);
+  }
+
+  function start(gl: WebGLRenderingContext, root: HTMLElement, canvas: HTMLCanvasElement, word: HTMLElement) {
+    const lines = [...word.querySelectorAll<HTMLElement>('[data-cx-line]')];
+    const star = word.querySelector<HTMLElement>('[data-cx-star]')!;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    const compile = (type: number, src: string) => {
+      const sh = gl.createShader(type)!;
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh) || 'shader');
+      return sh;
+    };
+    const prog = gl.createProgram()!;
+    try {
+      gl.attachShader(prog, compile(gl.VERTEX_SHADER, VERT));
+      gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAG));
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error('link');
+    } catch (err) {
+      console.warn('Hero crystal off:', err);
+      return; // the DOM name stays as the still version
+    }
+    gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const a = gl.getAttribLocation(prog, 'a');
+    gl.enableVertexAttribArray(a);
+    gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+    const u = (n: string) => gl.getUniformLocation(prog, n);
+    const uRes = u('uRes'), uC = u('uC'), uS = u('uS'), uScale = u('uScale'), uR = u('uR'), uRi = u('uRi');
+    const uP = u('uP'), uPr = u('uPr'), uDis = u('uDis'), uT = u('uT');
+
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+
+    const paint = document.createElement('canvas');
+    let W = 0, H = 0, dpr = 1;
+
+    // The ground the crystal sits in front of: the section's colour and the name,
+    // drawn where the DOM copy sits so the two line up.
+    const drawGround = () => {
+      const r = root.getBoundingClientRect();
+      dpr = Math.min(devicePixelRatio || 1, 1.5);
+      W = Math.max(1, Math.round(r.width * dpr)); H = Math.max(1, Math.round(r.height * dpr));
+      canvas.width = W; canvas.height = H;
+      paint.width = W; paint.height = H;
+      const c = paint.getContext('2d')!;
+      c.fillStyle = getComputedStyle(root).backgroundColor;
+      c.fillRect(0, 0, W, H);
+      const ws = getComputedStyle(word);
+      c.fillStyle = ws.getPropertyValue('--name').trim() || '#ffd84d';
+      c.font = `${ws.fontWeight} ${parseFloat(ws.fontSize) * dpr}px ${ws.fontFamily}`;
+      const ls = parseFloat(ws.letterSpacing);
+      if ('letterSpacing' in c && !Number.isNaN(ls)) (c as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${ls * dpr}px`;
+      c.textBaseline = 'alphabetic';
+      lines.forEach((line) => {
+        const text = (line.textContent || '').trim();
+        const lr = line.getBoundingClientRect();
+        // where CSS puts the baseline: the font's own box, centred in the line box
+        const m = c.measureText(text);
+        const y = (lr.top - r.top) * dpr + (lr.height * dpr - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 + m.fontBoundingBoxAscent;
+        c.fillText(text, (lr.left - r.left) * dpr, y);
+      });
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, paint);
+      gl.viewport(0, 0, W, H);
+    };
+
+    // A resting tilt, a pointer lean (eased), and an entrance turn.
+    const st = { ax: 0.42, ay: -0.55, az: 0, scale: 1, tx: 0, ty: 0, lx: 0, ly: 0 };
+    const rot = () => {
+      const ax = st.ax + st.ly, ay = st.ay + st.lx, az = st.az;
+      const cx = Math.cos(ax), sx = Math.sin(ax), cy = Math.cos(ay), sy = Math.sin(ay), cz = Math.cos(az), sz = Math.sin(az);
+      const Rx = [1, 0, 0, 0, cx, -sx, 0, sx, cx];
+      const Ry = [cy, 0, sy, 0, 1, 0, -sy, 0, cy];
+      const Rz = [cz, -sz, 0, sz, cz, 0, 0, 0, 1];
+      const mul = (A: number[], B: number[]) => {
+        const o = new Array(9).fill(0);
+        for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) for (let k = 0; k < 3; k++) o[i * 3 + j] += A[i * 3 + k] * B[k * 3 + j];
+        return o;
+      };
+      return mul(mul(Ry, Rx), Rz); // object -> world, row-major
+    };
+
+    // The star sits where the stylesheet puts [data-cx-star]: in the gap after "Urja",
+    // or under the name on a phone.
+    const place = () => {
+      const cr = canvas.getBoundingClientRect();
+      const sr = star.getBoundingClientRect();
+      const x = (sr.left + sr.width / 2 - cr.left) * dpr;
+      const y = H - (sr.top + sr.height / 2 - cr.top) * dpr; // GL counts up from the bottom
+      return { c: [x, y], size: (sr.width / 2) * dpr };
+    };
+
+    // ---- Glitter: specks shed from the crystal where the pointer passes, carried by its motion ----
+    const glitter = root.querySelector<HTMLCanvasElement>('[data-cx-glitter]')!;
+    const gx = glitter.getContext('2d')!;
+    const fx = { over: false, px: -9999, py: -9999, vx: 0, vy: 0, dis: 0 };
+    type Speck = { x: number; y: number; vx: number; vy: number; life: number; max: number; r: number; hue: string; spin: number };
+    const specks: Speck[] = [];
+    const hues = ['#fff8ec', '#ffd84d', '#ffb3c1', '#9fe3c0', '#ffffff', '#ffe9a8'];
+    const sizeGlitter = () => {
+      const r = root.getBoundingClientRect();
+      glitter.width = Math.round(r.width * dpr); glitter.height = Math.round(r.height * dpr);
+    };
+    const shed = (n: number) => {
+      for (let i = 0; i < n && specks.length < 420; i++) {
+        const a = Math.random() * Math.PI * 2, sp = 0.4 + Math.random() * 1.6;
+        specks.push({
+          x: fx.px + (Math.random() - 0.5) * 30, y: fx.py + (Math.random() - 0.5) * 30,
+          vx: Math.cos(a) * sp + fx.vx * 0.35, vy: Math.sin(a) * sp + fx.vy * 0.35,
+          life: 0, max: 50 + Math.random() * 60, r: 1.2 + Math.random() * 2.8,
+          hue: hues[(Math.random() * hues.length) | 0], spin: Math.random() * 6,
+        });
+      }
+    };
+    const stepGlitter = () => {
+      gx.clearRect(0, 0, glitter.width, glitter.height);
+      for (let i = specks.length - 1; i >= 0; i--) {
+        const p = specks[i];
+        p.life++;
+        // drift toward the pointer's current motion, swirl a little, slow down
+        p.vx += fx.vx * 0.004 + Math.sin(p.life * 0.15 + p.spin) * 0.05;
+        p.vy += fx.vy * 0.004 + Math.cos(p.life * 0.13 + p.spin) * 0.05 + 0.01;
+        p.vx *= 0.965; p.vy *= 0.965;
+        p.x += p.vx; p.y += p.vy;
+        const k = 1 - p.life / p.max;
+        if (k <= 0) { specks.splice(i, 1); continue; }
+        const tw = 0.55 + 0.45 * Math.sin(p.life * 0.6 + p.spin * 3);
+        gx.globalAlpha = k * tw;
+        gx.fillStyle = p.hue;
+        const r = p.r * dpr * (0.6 + 0.4 * tw);
+        // a four-point glint, like the star itself, for the bigger specks
+        if (p.r > 2) {
+          const x = p.x * dpr, y = p.y * dpr;
+          gx.beginPath();
+          gx.moveTo(x, y - r * 2); gx.lineTo(x + r * 0.5, y - r * 0.5); gx.lineTo(x + r * 2, y);
+          gx.lineTo(x + r * 0.5, y + r * 0.5); gx.lineTo(x, y + r * 2); gx.lineTo(x - r * 0.5, y + r * 0.5);
+          gx.lineTo(x - r * 2, y); gx.lineTo(x - r * 0.5, y - r * 0.5); gx.closePath(); gx.fill();
+        } else {
+          gx.fillRect(p.x * dpr - r / 2, p.y * dpr - r / 2, r, r);
+        }
+      }
+      gx.globalAlpha = 1;
+      fx.vx *= 0.9; fx.vy *= 0.9;
+      return specks.length > 0;
+    };
+
+    let raf = 0;
+    const render = () => {
+      raf = 0;
+      st.lx += (st.tx - st.lx) * 0.08;
+      st.ly += (st.ty - st.ly) * 0.08;
+      const R = rot();
+      // GLSL reads mat3 column-major, so uploading row-major R gives R^T: world -> object.
+      gl.uniformMatrix3fv(uR, false, new Float32Array(R));
+      gl.uniformMatrix3fv(uRi, false, new Float32Array([R[0], R[3], R[6], R[1], R[4], R[7], R[2], R[5], R[8]]));
+      const { c, size } = place();
+      gl.uniform2f(uRes, W, H);
+      gl.uniform2f(uC, c[0], c[1]);
+      gl.uniform1f(uS, size);
+      gl.uniform1f(uScale, st.scale);
+      // the dissolve follows the pointer, and heals once it leaves
+      fx.dis += ((fx.over ? 1 : 0) - fx.dis) * (fx.over ? 0.25 : 0.06);
+      gl.uniform2f(uP, fx.px * dpr, H - fx.py * dpr);
+      gl.uniform1f(uPr, size * 0.55);
+      gl.uniform1f(uDis, fx.dis);
+      gl.uniform1f(uT, performance.now() / 1000);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      const glittering = stepGlitter();
+      if (glittering || fx.dis > 0.01 || Math.abs(st.tx - st.lx) > 0.0005 || Math.abs(st.ty - st.ly) > 0.0005) queue();
+    };
+    const queue = () => { if (!raf) raf = requestAnimationFrame(render); };
+
+    const ready = async () => {
+      try { await document.fonts.load(`800 100px ${getComputedStyle(word).fontFamily}`); } catch { /* draw with what loaded */ }
+      drawGround();
+      sizeGlitter();
+      root.classList.add('is-gl');
+      if (!still) {
+        st.scale = 0.2; st.az = -2.4;
+        gsap.to(st, { scale: 1, az: 0, duration: 1.6, ease: 'power3.out', delay: 0.15, onUpdate: queue });
+        gsap.fromTo(root.querySelectorAll('.cx-role, .cx-side > *'), { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'power3.out', stagger: 0.07, clearProps: 'opacity' });
+      }
+      queue();
+    };
+    ready();
+
+    let first = true;
+    new ResizeObserver(() => { if (first) { first = false; return; } drawGround(); sizeGlitter(); queue(); }).observe(root);
+
+    // The crystal leans toward the pointer; on a phone, a tap leans it toward the finger.
+    if (!still) {
+      const lean = (e: PointerEvent) => {
+        const r = root.getBoundingClientRect();
+        st.tx = ((e.clientX - r.left) / r.width - 0.5) * 1.1;
+        st.ty = ((e.clientY - r.top) / r.height - 0.5) * 0.8;
+        queue();
+      };
+      root.addEventListener(fine ? 'pointermove' : 'pointerdown', lean);
+      root.addEventListener('pointerleave', () => { st.tx = 0; st.ty = 0; fx.over = false; queue(); });
+
+      // Over the crystal, it comes apart into glitter that follows the pointer.
+      const touchGlitter = (e: PointerEvent) => {
+        const r = root.getBoundingClientRect();
+        const x = e.clientX - r.left, y = e.clientY - r.top;
+        fx.vx = x - (fx.px < -999 ? x : fx.px); fx.vy = y - (fx.py < -999 ? y : fx.py);
+        fx.px = x; fx.py = y;
+        const { c, size } = place();
+        const cx = c[0] / dpr, cy = (H - c[1]) / dpr;
+        fx.over = Math.hypot(x - cx, y - cy) < (size / dpr) * 0.95 * st.scale;
+        if (fx.over) shed(Math.min(22, 6 + Math.round(Math.hypot(fx.vx, fx.vy) * 0.5)));
+        queue();
+      };
+      root.addEventListener('pointermove', touchGlitter);
+      root.addEventListener('pointerdown', touchGlitter);
+      root.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') { fx.over = false; queue(); } });
+    }
+  }
+</script>
+
+<style>
+  .cx {
+    position: relative;
+    height: 100dvh;
+    min-height: 36rem;
+    overflow: hidden;
+    background: var(--cobalt);
+    color: var(--paper);
+    isolation: isolate;
+  }
+
+  .cx-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+  }
+
+  .cx-glitter {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .cx-in {
+    container-type: inline-size; /* the name is sized by this column, which is capped on wide screens */
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-4);
+    height: 100%;
+    padding-top: clamp(6rem, 13dvh, 8rem);
+    padding-bottom: clamp(2.5rem, 6dvh, 4rem);
+  }
+
+  /* The name, once: "Morendha" runs the width of the page and sets the size,
+     unless the window is short. */
+  .cx-name {
+    --name: var(--butter);
+    position: relative;
+    margin: 0;
+    font-family: var(--font-display);
+    --fit: 23.2cqw; /* "Morendha" is about 4.3em wide */
+    font-size: min(var(--fit), calc((100dvh - 21rem) / 1.72));
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 0.86;
+    color: var(--name);
+    margin-left: -0.05em; /* side bearing, so the U lines up with the text below */
+  }
+
+  .cx-line {
+    display: block;
+    width: fit-content;
+    white-space: nowrap;
+  }
+
+  .cx-star {
+    position: absolute;
+    left: 3.02em; /* past the d and h, so its tip lands over the low "a" */
+    top: -0.2em;
+    width: 1.42em;
+    aspect-ratio: 1;
+    pointer-events: none;
+  }
+
+  /* The canvas draws the letters; the text stays readable to assistive tech */
+  .cx.is-gl .cx-name {
+    color: transparent;
+  }
+
+  .cx-row {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: var(--gutter);
+    align-items: end;
+  }
+
+  .cx-role {
+    max-width: 14ch;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 3vw, 2.75rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+
+  .cx-lead {
+    margin-top: 0;
+    max-width: 40ch;
+    font-size: var(--step-3);
+    line-height: 1.5;
+  }
+
+  .cx-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: var(--space-4);
+  }
+
+  .cx-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 1.5rem;
+    border: 2px solid var(--paper);
+    border-radius: 999px;
+    font-weight: 700;
+    text-decoration: none;
+    transition:
+      transform var(--dur-micro) var(--ease-snap),
+      background-color var(--dur-micro) var(--ease-snap),
+      color var(--dur-micro) var(--ease-snap),
+      var(--press-t);
+  }
+
+  .cx-btn--primary {
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .cx-btn--primary:hover {
+    background: var(--butter);
+    border-color: var(--butter);
+    color: var(--ink);
+    transform: translateY(-2px);
+  }
+
+  .cx-btn--secondary {
+    color: var(--paper);
+  }
+
+  .cx-btn--secondary:hover {
+    background: var(--paper);
+    color: var(--ink);
+    transform: translateY(-2px);
+  }
+
+  .cx-btn:focus-visible {
+    outline: 3px solid var(--butter);
+    outline-offset: 3px;
+  }
+
+  /* Upright screens: the name is set by the width, so the crystal moves under it
+     and the hero ends after the buttons. */
+  @media (max-aspect-ratio: 4 / 5) {
+    .cx.cx { /* doubled to win over the phone min-height below */
+      height: auto;
+      min-height: 0;
+    }
+
+    .cx-name {
+      font-size: var(--fit);
+    }
+
+    .cx-star {
+      position: relative;
+      display: block;
+      left: auto;
+      top: auto;
+      width: min(3.1em, 38dvh);
+      margin: -0.22em 0 -0.1em auto;
+    }
+  }
+
+  /* One column below tablet-landscape: the role, then the line and buttons */
+  @media (max-width: 900px) {
+    .cx-row {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--space-3);
+    }
+
+    .cx-role {
+      max-width: none;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .cx {
+      min-height: 40rem;
+    }
+
+    .cx-lead {
+      font-size: 1.0625rem;
+    }
+
+    .cx-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .cx-btn {
+      padding: 0 0.75rem;
+    }
+
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cx-btn {
+      transition: none;
+    }
+  }
+</style>

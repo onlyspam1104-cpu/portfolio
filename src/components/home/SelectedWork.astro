@@ -1,0 +1,249 @@
+---
+import { featured, projects } from '../../lib/site';
+---
+<div id="work-list" class="sw wrap" role="list" aria-label="Selected case studies">
+  {featured.map((p, i) => (
+    <article class={`card card--${i + 1}`} role="listitem" style={`--accent: var(${p.accent}); --accent-text: var(--${p.inkOnAccent})`}>
+      <a class="card-link" href={`/work/${p.slug}`} data-cursor="View">
+        <div class="card-media">
+          {p.cover && (
+            <img src={p.cover.src} alt={p.cover.alt} width={p.cover.w} height={p.cover.h} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
+          )}
+          <div class="card-pour" aria-hidden="true">
+            <span>{p.locked ? 'Ask me for a walkthrough' : 'Read the case study'}</span>
+          </div>
+        </div>
+
+        <div class="card-meta">
+          <span class="card-num">{p.num}</span>
+          <h3 class="card-title">
+            {p.title}
+            {p.locked && (
+              <svg class="card-lock" viewBox="0 0 20 24" width="20" height="24" role="img" aria-label="Locked, under NDA">
+                <rect x="2" y="10" width="16" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+                <path d="M6 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.8" />
+              </svg>
+            )}
+          </h3>
+          <dl class="card-facts">
+            <div><dt>Focus</dt><dd>{p.kind}</dd></div>
+            <div><dt>Year</dt><dd>{p.year}</dd></div>
+            <div><dt>Role</dt><dd>{p.role}</dd></div>
+          </dl>
+          <p class="card-outcome">{p.outcome}</p>
+          <span class="card-cta">{p.locked ? 'Request a walkthrough' : 'Read the case study'}</span>
+        </div>
+      </a>
+    </article>
+  ))}
+</div>
+
+<div class="sw-more wrap">
+  <a class="sw-more-link" href="/work">All {projects.length} projects, and the playground</a>
+</div>
+
+<style>
+  .sw {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    row-gap: var(--space-6);
+    padding-top: var(--space-5);
+  }
+
+  /* Four equal cards, two by two */
+  .card { grid-column: span 6; }
+
+  .card-link {
+    display: grid;
+    gap: var(--space-3);
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  .card-link:hover {
+    color: var(--ink);
+  }
+
+  .card-media {
+    position: relative;
+    overflow: hidden;
+    border-radius: 4px;
+    background: var(--paper-deep);
+    box-shadow: 0 0 0 1px var(--rule);
+  }
+
+  /* One frame for every cover, so the four cards match whatever shape the artwork is */
+  .card-media {
+    aspect-ratio: 3 / 2;
+  }
+
+  .card-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* BookMyShow's cover is very wide with its headline on the left: keep the words in frame */
+  .card-media img[src*='bookmyshow'] {
+    object-position: 0% 50%;
+  }
+
+  /* Ink pour: the project's colour runs down the cover, previewing the page you are about to enter */
+  .card-pour {
+    position: absolute;
+    inset: 0 0 -12%;
+    display: grid;
+    place-items: end start;
+    padding: var(--space-3) var(--space-3) calc(12% + var(--space-3));
+    background: var(--accent);
+    color: var(--accent-text);
+    border-radius: 0 0 50% 50% / 0 0 14% 14%;
+    transform: scaleY(0);
+    transform-origin: 50% 0;
+    transition: transform var(--dur-slow) var(--ease-calm);
+  }
+
+  .card-pour span {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-stretch: 85%;
+    font-size: var(--step-2);
+    letter-spacing: -0.03em;
+    text-align: left;
+    transform: translateY(1.2em);
+    transition: transform var(--dur-base) var(--ease-calm);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .card-link:hover .card-pour,
+    .card-link:focus-visible .card-pour {
+      transform: scaleY(1);
+    }
+
+    .card-link:hover .card-pour span,
+    .card-link:focus-visible .card-pour span {
+      transform: none;
+      transition-delay: 0.15s;
+    }
+  }
+
+  .card-link:active .card-media {
+    transform: scale(0.99);
+  }
+
+  .card-link:focus-visible {
+    outline-offset: 8px;
+  }
+
+  .card-meta {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--space-3);
+    align-items: baseline;
+  }
+
+  .card-meta > :not(.card-num) {
+    grid-column: 2;
+  }
+
+  .card-num {
+    grid-row: 1 / span 4;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: var(--step-2);
+    line-height: 1;
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 4px;
+    text-underline-offset: 0.12em;
+  }
+
+  .card-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    font-size: var(--step-2);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  .card-lock {
+    flex: none;
+    width: 0.62em;
+    height: auto;
+  }
+
+  .card-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+    margin: var(--space-2) 0 0;
+    font-size: var(--step-small);
+  }
+
+  .card-facts div {
+    display: flex;
+    gap: var(--space-1);
+  }
+
+  .card-facts dt {
+    color: var(--ink-soft);
+  }
+
+  .card-facts dd {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .card-outcome {
+    margin-top: var(--space-2);
+    max-width: 46ch;
+  }
+
+  .card-cta {
+    margin-top: var(--space-2);
+    font-size: var(--step-small);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+  }
+
+  .sw-more {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: var(--space-5);
+  }
+
+  .sw-more-link {
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+
+  @media (max-width: 960px) {
+    .sw {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--space-5);
+    }
+
+    .card {
+      grid-column: 1;
+    }
+
+    .sw-more {
+      justify-content: flex-start;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card-pour,
+    .card-pour span {
+      transition: none;
+    }
+  }
+</style>

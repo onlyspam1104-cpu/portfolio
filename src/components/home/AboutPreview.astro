@@ -1,0 +1,268 @@
+---
+import Monogram from '../site/Monogram.astro';
+import Sticker from '../site/Sticker.astro';
+---
+<section class="band band--rose ap-band" aria-labelledby="ap-title">
+<div class="ap wrap">
+  <div class="ap-card-wrap">
+    <span class="ap-clip" aria-hidden="true"></span>
+    <button class="ap-card" type="button" aria-pressed="false" aria-label="Portrait of Urja Morendha. Turn the card over for quick facts" data-ap-card>
+      <span class="ap-face ap-front">
+        <img src="/images/me/portrait-studio.jpg" alt="" width="967" height="1200" loading="lazy" decoding="async" />
+        <span class="ap-tag">Urja Morendha</span>
+      </span>
+      <span class="ap-face ap-back">
+        <Monogram size={64} />
+        <span class="ap-facts">
+          <span class="ap-fact"><span class="ap-dt">Studying</span><span class="ap-dd">B.Des, IIT Delhi, class of 2027</span></span>
+          <span class="ap-fact"><span class="ap-dt">Practice</span><span class="ap-dd">Product design and design research</span></span>
+          <span class="ap-fact"><span class="ap-dt">Currently</span><span class="ap-dd">Thesis: Under the Surface of the Feed</span></span>
+        </span>
+      </span>
+    </button>
+    <p class="hand ap-turn" aria-hidden="true">tap to turn me over</p>
+  </div>
+
+  <div class="ap-text">
+    <h2 id="ap-title" class="ap-title">A little about me</h2>
+    <p class="ap-intro">Designer by degree, researcher by instinct, and chronic overthinker by choice. I love untangling complex problems, finding patterns in human behavior, and designing experiences that feel simple on the surface, even when they’re backed by hours of questioning, testing, and iteration.</p>
+    <a class="ap-link" href="/about">More about me</a>
+  </div>
+  <Sticker name="sprig" width="clamp(4.5rem, 7vw, 6.5rem)" rotate={18} class="ap-sticker" />
+</div>
+</section>
+
+<script>
+  import { gsap } from 'gsap';
+  const card = document.querySelector<HTMLButtonElement>('[data-ap-card]');
+  const wrap = card?.parentElement;
+  if (card && wrap) {
+    card.addEventListener('click', () => {
+      const on = card.getAttribute('aria-pressed') !== 'true';
+      card.setAttribute('aria-pressed', String(on));
+    });
+    // Swing: the card hangs from its clip and turns a little toward the pointer, then settles.
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!still && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      const swing = gsap.quickTo(wrap, 'rotation', { duration: 1.1, ease: 'elastic.out(1, 0.45)' });
+      wrap.addEventListener('pointermove', (e) => {
+        const r = wrap.getBoundingClientRect();
+        swing(((e.clientX - (r.left + r.width / 2)) / r.width) * -9);
+      });
+      wrap.addEventListener('pointerleave', () => swing(0));
+    }
+  }
+</script>
+
+<style>
+  .ap-band {
+    margin-top: var(--space-7);
+    padding-block: var(--space-6);
+  }
+
+  .ap {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    align-items: center;
+  }
+
+  .ap :global(.ap-sticker) {
+    right: calc(var(--gutter) + var(--frame-inset));
+    top: calc(-1 * var(--space-6) - 2.5rem);
+  }
+
+  .ap-card-wrap {
+    grid-column: 2 / 6;
+    position: relative;
+    transform-origin: 50% 0;
+    padding-top: var(--space-3);
+  }
+
+  /* Binder clip: a small ink shape, the only thing holding the card */
+  .ap-clip {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    z-index: 2;
+    width: 3.25rem;
+    height: 2.25rem;
+    translate: -50% 0;
+    background: var(--ink);
+    border-radius: 6px 6px 3px 3px;
+    box-shadow: inset 0 -0.45rem 0 color-mix(in srgb, var(--paper) 18%, var(--ink));
+  }
+
+  .ap-clip::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    width: 1.75rem;
+    height: 1.1rem;
+    translate: -50% 0;
+    border: 2px solid var(--ink);
+    border-bottom: 0;
+    border-radius: 99px 99px 0 0;
+  }
+
+  .ap-card {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 967 / 1290;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    perspective: 1200px;
+    transform-style: preserve-3d;
+  }
+
+  .ap-face {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    backface-visibility: hidden;
+    border-radius: 10px;
+    background: var(--print);
+    padding: var(--space-2);
+    padding-bottom: var(--space-5);
+    box-shadow: var(--shadow-print);
+    transition: transform var(--dur-slow) var(--ease-bounce);
+  }
+
+  .ap-front {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding-bottom: var(--space-2);
+  }
+
+  .ap-front img {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    object-fit: cover;
+    border-radius: 4px;
+  }
+
+  .ap-tag {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: var(--step-3);
+    letter-spacing: -0.02em;
+    text-align: left;
+    color: var(--ink);
+  }
+
+  .ap-back {
+    transform: rotateY(180deg);
+    align-content: space-between;
+    padding: var(--space-4) var(--space-3);
+    text-align: left;
+    color: var(--ink);
+    background:
+      linear-gradient(var(--cobalt), var(--cobalt)) top / 100% 0.6rem no-repeat,
+      var(--print);
+  }
+
+  .ap-facts {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+  }
+
+  .ap-fact {
+    display: grid;
+  }
+
+  .ap-dt {
+    font-size: var(--step-label);
+    font-weight: 650;
+    color: var(--ink-soft);
+  }
+
+  .ap-dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    font-weight: 650;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+  }
+
+  .ap-card[aria-pressed='true'] .ap-front {
+    transform: rotateY(-180deg);
+  }
+
+  .ap-card[aria-pressed='true'] .ap-back {
+    transform: rotateY(0deg);
+  }
+
+  .ap-card:hover .ap-face {
+    box-shadow: var(--shadow-print), 0 0 0 1px var(--rule);
+  }
+
+  .ap-card:active .ap-face {
+    scale: 0.99;
+  }
+
+  .ap-card:focus-visible {
+    outline-offset: 6px;
+    border-radius: 10px;
+  }
+
+  .ap-turn {
+    margin-top: var(--space-2);
+    text-align: center;
+    transform: rotate(-2deg);
+  }
+
+  .ap-text {
+    grid-column: 7 / 13;
+  }
+
+  .ap-title {
+    font-size: var(--step-1);
+  }
+
+  .ap-intro {
+    margin-top: var(--space-3);
+    font-size: var(--step-3);
+    line-height: 1.5;
+    max-width: 34ch;
+  }
+
+  .ap-link {
+    display: inline-block;
+    margin-top: var(--space-4);
+    font-weight: 700;
+    text-decoration-color: var(--ink);
+    text-decoration-thickness: 2px;
+  }
+
+  @media (max-width: 860px) {
+    .ap {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--space-5);
+    }
+
+    .ap-card-wrap {
+      grid-column: 1;
+      width: min(100%, 20rem);
+      margin-inline: auto;
+    }
+
+    .ap-text {
+      grid-column: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ap-face {
+      transition: none;
+    }
+  }
+</style>

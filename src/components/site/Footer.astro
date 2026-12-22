@@ -3,7 +3,8 @@ import Sprig from './Sprig.astro';
 import { contact } from '../../lib/site';
 const year = new Date().getFullYear();
 ---
-<footer class="footer wrap">
+<footer class="band band--ink footer-band">
+<div class="footer wrap">
   <div class="footer-main">
     <p class="hand footer-note">thanks for reading this far</p>
     <a class="footer-mail" href={`mailto:${contact.email}`}>{contact.email}</a>
@@ -19,9 +20,34 @@ const year = new Date().getFullYear();
   <p class="footer-small">© {year} Urja Morendha</p>
 
   <Sprig class="footer-sprig" width={96} leaves={6} />
+</div>
 </footer>
 
 <style>
+  .footer-band {
+    margin-top: var(--space-6);
+  }
+
+  :global(main:has(.band--flush-end)) + .footer-band {
+    margin-top: 0;
+  }
+
+  .footer-note {
+    color: var(--butter);
+  }
+
+  .footer-small {
+    color: color-mix(in srgb, var(--paper) 72%, var(--ink)) !important;
+  }
+
+  .footer a {
+    color: var(--paper);
+  }
+
+  .footer a:hover {
+    color: var(--butter);
+  }
+
   .footer {
     position: relative;
     display: grid;
@@ -30,8 +56,7 @@ const year = new Date().getFullYear();
     align-items: end;
     padding-top: var(--space-6);
     padding-bottom: calc(var(--space-4) + var(--frame-inset));
-    border-top: 1px solid var(--rule);
-    margin-top: var(--space-6);
+
     overflow: hidden;
   }
 
@@ -47,7 +72,7 @@ const year = new Date().getFullYear();
     font-weight: 650;
     letter-spacing: -0.03em;
     text-decoration: none;
-    background-image: linear-gradient(var(--cobalt), var(--cobalt));
+    background-image: linear-gradient(var(--butter), var(--butter));
     background-size: 0% 2px;
     background-position: 0 100%;
     background-repeat: no-repeat;
@@ -85,7 +110,7 @@ const year = new Date().getFullYear();
     position: absolute;
     right: calc(var(--gutter) + 9rem);
     bottom: calc(var(--frame-inset) - 1.5rem);
-    color: var(--sage);
+    color: var(--mint);
     transform: rotate(14deg);
     pointer-events: none;
   }

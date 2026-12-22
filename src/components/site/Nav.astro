@@ -7,14 +7,19 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
 ---
 <header class="nav wrap">
   <a class="nav-home" href="/" aria-label="Urja Morendha, home">
-    <Monogram size={36} />
+    <Monogram size={52} />
   </a>
 
   <nav aria-label="Main">
     <ul class="nav-list" id="nav-list">
+      <li class="nav-ink" aria-hidden="true"></li>
       {nav.map((item) => (
         <li>
-          <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
+          {item.external ? (
+            <a href={item.href} target="_blank" rel="noopener">{item.label}<span class="visually-hidden"> (PDF, opens in a new tab)</span></a>
+          ) : (
+            <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
+          )}
         </li>
       ))}
     </ul>
@@ -26,6 +31,33 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
 </header>
 
 <script>
+  // Ink pill: slides under the hovered or focused item, settles back on the current page.
+  const list = document.querySelector<HTMLElement>('.nav-list');
+  const ink = list?.querySelector<HTMLElement>('.nav-ink');
+  const links = list ? [...list.querySelectorAll<HTMLAnchorElement>('a')] : [];
+  const current = links.find((a) => a.getAttribute('aria-current') === 'page');
+  const place = (a?: HTMLAnchorElement) => {
+    if (!list || !ink) return;
+    if (!a) { ink.style.opacity = '0'; list.removeAttribute('data-hover'); return; }
+    const ir = ink.getBoundingClientRect(), ar = a.getBoundingClientRect();
+    const t = ar.top - ir.top, r = ir.right - ar.right, b = ir.bottom - ar.bottom, l = ar.left - ir.left;
+    ink.style.clipPath = `inset(${t}px ${r}px ${b}px ${l}px round 99px)`;
+    ink.style.opacity = '1';
+    links.forEach((x) => x.classList.toggle('is-inked', x === a));
+  };
+  if (list && ink && matchMedia('(min-width: 641px)').matches) {
+    list.classList.add('has-ink');
+    place(current);
+    requestAnimationFrame(() => list.classList.add('ink-ready'));
+    links.forEach((a) => {
+      a.addEventListener('pointerenter', () => place(a));
+      a.addEventListener('focus', () => place(a));
+    });
+    list.addEventListener('pointerleave', () => place(current));
+    list.addEventListener('focusout', (e) => { if (!list.contains(e.relatedTarget as Node)) place(current); });
+    addEventListener('resize', () => place(current));
+  }
+
   const btn = document.querySelector<HTMLButtonElement>('.nav-toggle');
   const header = document.querySelector('.nav');
   btn?.addEventListener('click', () => {
@@ -63,28 +95,63 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
     padding: 0.35rem;
     margin-left: -0.35rem;
     color: var(--ink);
-    transition: color var(--dur-fast) var(--ease-calm), transform var(--dur-base) var(--ease-bounce);
+    transition: transform var(--dur-fast) var(--ease-calm), var(--press-t);
   }
 
-  .nav-home:hover {
-    color: var(--cobalt);
-    transform: rotate(-6deg);
+  .nav-home:hover :global(.mono-spark),
+  .nav-home:focus-visible :global(.mono-spark) {
+    transform: rotate(90deg) scale(1.35);
+  }
+
+  .nav-home:active {
+    transform: scale(0.96);
   }
 
   .nav-list {
+    position: relative;
     display: flex;
     gap: 0.25rem;
     list-style: none;
     margin: 0;
     padding: 0.3rem;
-    background: color-mix(in srgb, var(--paper) 88%, transparent);
-    backdrop-filter: blur(6px);
+    background: var(--paper);
     border: 1px solid var(--rule);
     border-radius: 99px;
   }
 
+  .nav-list li {
+    position: relative;
+    z-index: 1;
+  }
+
+  .nav-list .nav-ink {
+    position: absolute;
+    inset: 0.3rem; /* matches the list padding */
+    z-index: 0;
+    background: var(--ink);
+    opacity: 0;
+    pointer-events: none;
+    clip-path: inset(0 100% 0 0 round 99px);
+  }
+
+  .nav-list.ink-ready .nav-ink {
+    transition: clip-path var(--dur-base) var(--ease-bounce), opacity var(--dur-fast) var(--ease-calm);
+  }
+
+  .nav-list.has-ink a,
+  .nav-list.has-ink a:hover,
+  .nav-list.has-ink a[aria-current='page'] {
+    background: transparent;
+    color: var(--ink);
+  }
+
+  .nav-list.has-ink a.is-inked {
+    color: var(--paper);
+  }
+
   .nav-list a {
     display: block;
+    white-space: nowrap;
     padding: 0.45rem 1rem;
     border-radius: 99px;
     font-size: 0.9375rem;
@@ -92,6 +159,10 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
     text-decoration: none;
     color: var(--ink);
     transition: background-color var(--dur-fast) var(--ease-calm), color var(--dur-fast) var(--ease-calm);
+  }
+
+  .nav-list a:active {
+    transform: scale(0.97);
   }
 
   .nav-list a:hover {
@@ -108,45 +179,50 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
     display: none;
   }
 
+  /* Phones: with scripting, a full-screen sheet behind a Menu button; without it, the pill wraps in place */
   @media (max-width: 640px) {
-    .nav-toggle {
+    .nav-ink {
+      display: none;
+    }
+
+    .nav-list a {
+      padding: var(--space-1) 0.7rem;
+    }
+
+    :global(.js) .nav-toggle {
       display: inline-flex;
       font: 600 0.9375rem var(--font-body);
       color: var(--ink);
       background: var(--paper);
       border: 1px solid var(--ink);
       border-radius: 99px;
-      padding: 0.5rem 1.1rem;
+      padding: var(--space-1) var(--space-2);
       cursor: pointer;
       position: relative;
       z-index: 2;
     }
 
-    .nav-list {
+    :global(.js) .nav-list {
       position: fixed;
       inset: var(--frame-inset);
       flex-direction: column;
       justify-content: center;
-      gap: 0.5rem;
+      gap: var(--space-1);
       padding: var(--gutter);
       border-radius: 0;
       border: 0;
       background: var(--paper);
-      backdrop-filter: none;
-      opacity: 0;
-      visibility: hidden;
-      transform: translateY(-8px);
       transition: opacity var(--dur-fast) var(--ease-calm), transform var(--dur-fast) var(--ease-calm), visibility 0s linear var(--dur-fast);
     }
 
-    .nav.is-open .nav-list {
+    :global(.js) .nav.is-open .nav-list {
       opacity: 1;
       visibility: visible;
       transform: none;
       transition-delay: 0s;
     }
 
-    .nav-list a {
+    :global(.js) .nav-list a {
       font-family: var(--font-display);
       font-size: 3rem;
       font-weight: 700;
@@ -157,10 +233,18 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
       color: var(--ink) !important;
     }
 
-    .nav-list a[aria-current='page'] {
+    :global(.js) .nav-list a[aria-current='page'] {
       text-decoration: underline;
       text-decoration-color: var(--cobalt);
       text-decoration-thickness: 3px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav-list .nav-ink,
+    .nav-home,
+    .nav-list a {
+      transition: none;
     }
   }
 </style>

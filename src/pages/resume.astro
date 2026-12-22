@@ -1,9 +1,225 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { contact } from '../lib/site';
+
+const experience = [
+  { role: 'UI/UX Design Intern', org: 'Zidio Development', when: 'Jun – Aug 2026', points: [
+    'Analysed user feedback and purchase workflows on an e-commerce platform and found 5 usability gaps.',
+    'Designed Figma interfaces and prototypes that resolved all 5, in navigation and product discovery.',
+  ] },
+  { role: 'Packaging Design Intern', org: 'Soapy Twist', when: 'Jun – Nov 2025', points: [
+    'Redesigned packaging for a DIY beauty-kit range, using typography and hierarchy for clarity.',
+    'Built a modular packaging system with one visual language across variants and production limits.',
+  ] },
+];
+
+const work = [
+  { title: 'Swiggy Multi-Cart', kind: 'End-to-end product design and testing', when: 'Aug – Nov 2026', line: 'A 13-principle heuristic evaluation and a 4-user observation study, flows for 2 personas, and testing with 3 participants across 6 tasks. The prototype averaged SUS 90 against a benchmark of 68; 8 of 9 issues fixed in v2.' },
+  { title: 'nomm', kind: 'Feedback and analytics for campus food', when: 'Jul – Nov 2025', line: 'A resident survey and 3 stakeholder interviews, an app for 3 roles, and 4 key screens validated with testing and heatmaps; 6 issues fixed.' },
+  { title: 'SweetSync Café', kind: 'AI-built real-time web app, Figma Makeathon', when: 'Jun 2026', line: 'A working multiplayer web app in Figma Make with Supabase and a 5-colour design system.' },
+  { title: 'Cravings Delivered', kind: 'Data visualisation', when: 'Sep 2026', line: '4 months of orders from 2 platforms across 6 food categories, designed into an A2 poster.' },
+];
+
+const skills = [
+  { label: 'Design', items: 'End-to-end experience design, interaction design, wireframing, prototyping, information architecture, user flows, visual design, design systems, typography' },
+  { label: 'Research', items: 'User research, usability testing, heuristic evaluation, interviews, surveys, data analysis' },
+  { label: 'Tools', items: 'Figma, Figma Make, FigJam, Supabase, Illustrator, Photoshop, InDesign' },
+  { label: 'Languages', items: 'English and Hindi, both fluent' },
+];
+
+const recognition = [
+  '5th place, Adobe NEXT Campus Days, 2026',
+  'Indian design patent application No. 473209-001, filed 2025',
+  'Certificate of Appreciation from the Dean of International Programmes, IIT Delhi, 2025',
+  'Four campus roles, 2024 to 2026, including BECON Executive (eDC) and Coordinator, International Programmes',
+];
 ---
-<BaseLayout title="Resume" description="Resume of Urja Morendha.">
-  <header class="page-head wrap">
+<BaseLayout title="Resume" description="Resume of Urja Morendha, product designer and design researcher, B.Des at IIT Delhi.">
+  <header class="page-head wrap rs-head">
     <h1>Resume</h1>
-    <p class="lede">Resume coming soon.</p>
+    <p class="lede">Product designer, B.Des at IIT Delhi, graduating May 2027. Based in New Delhi, open to relocation.</p>
+    <div class="rs-actions">
+      <button class="rs-print" type="button" data-print>Save as PDF</button>
+      <a href={`mailto:${contact.email}`}>{contact.email}</a>
+    </div>
   </header>
+
+  <div class="wrap rs">
+    <section class="rs-sec" aria-labelledby="rs-ed">
+      <h2 id="rs-ed">Education</h2>
+      <div class="rs-item">
+        <p class="rs-top"><strong>Bachelor of Design, IIT Delhi</strong><span>Jul 2023 – May 2027</span></p>
+        <ul>
+          <li>CGPA 8.93 of 10, department rank 2. Coursework in design research methods and cognitive ergonomics.</li>
+          <li>Thesis: research with children aged 9 to 12 on persuasive digital design, with 100+ stimuli analysed.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="rs-sec" aria-labelledby="rs-ex">
+      <h2 id="rs-ex">Experience</h2>
+      {experience.map((e) => (
+        <div class="rs-item">
+          <p class="rs-top"><strong>{e.role}, {e.org}</strong><span>{e.when}</span></p>
+          <ul>{e.points.map((p) => <li>{p}</li>)}</ul>
+        </div>
+      ))}
+    </section>
+
+    <section class="rs-sec" aria-labelledby="rs-pr">
+      <h2 id="rs-pr">Projects</h2>
+      {work.map((w) => (
+        <div class="rs-item">
+          <p class="rs-top"><strong>{w.title}</strong><span>{w.when}</span></p>
+          <p class="rs-kind">{w.kind}</p>
+          <p>{w.line}</p>
+        </div>
+      ))}
+    </section>
+
+    <section class="rs-sec" aria-labelledby="rs-sk">
+      <h2 id="rs-sk">Skills</h2>
+      <dl class="rs-skills">
+        {skills.map((s) => (<div><dt>{s.label}</dt><dd>{s.items}</dd></div>))}
+      </dl>
+    </section>
+
+    <section class="rs-sec" aria-labelledby="rs-rc">
+      <h2 id="rs-rc">Recognition and roles</h2>
+      <ul class="rs-list">{recognition.map((r) => <li>{r}</li>)}</ul>
+    </section>
+  </div>
 </BaseLayout>
+
+<script>
+  document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+</script>
+
+<style>
+  .rs-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    margin-top: var(--space-3);
+  }
+
+  .rs-print {
+    padding: 0.8rem 1.4rem;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    background: var(--butter);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform var(--dur-fast) var(--ease-bounce), background-color var(--dur-fast) var(--ease-calm), var(--press-t);
+  }
+
+  .rs-print:hover {
+    background: var(--rose);
+    transform: translateY(-2px) rotate(-1deg);
+  }
+
+  .rs-print:active {
+    transform: translateY(1px);
+  }
+
+  .rs-print:focus-visible {
+    outline: 3px solid var(--cobalt);
+    outline-offset: 3px;
+  }
+
+  .rs {
+    display: grid;
+    gap: var(--space-5);
+    max-width: 62rem;
+  }
+
+  .rs-sec {
+    display: grid;
+    grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+    gap: var(--space-2) var(--gutter);
+    padding-top: var(--space-3);
+    border-top: 2px solid var(--ink);
+  }
+
+  .rs-sec h2 {
+    font-size: var(--step-3);
+    overflow-wrap: break-word;
+    min-width: 0;
+  }
+
+  .rs-item + .rs-item {
+    margin-top: var(--space-3);
+  }
+
+  .rs-item:first-of-type {
+    grid-column: 2;
+  }
+
+  .rs-sec > .rs-item,
+  .rs-sec > .rs-skills,
+  .rs-sec > .rs-list {
+    grid-column: 2;
+  }
+
+  .rs-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 var(--space-2);
+  }
+
+  .rs-top span,
+  .rs-kind {
+    color: var(--ink-soft);
+  }
+
+  .rs ul {
+    margin: 0.4rem 0 0;
+    padding-left: 1.1rem;
+  }
+
+  .rs li + li {
+    margin-top: 0.3rem;
+  }
+
+  .rs-skills {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+  }
+
+  .rs-skills dt {
+    font-weight: 700;
+  }
+
+  .rs-skills dd {
+    margin: 0;
+  }
+
+  @media (max-width: 640px) {
+    .rs-sec {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .rs-sec > * {
+      grid-column: 1 !important;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rs-print,
+    .rs-print:hover {
+      transition: none;
+      transform: none;
+    }
+  }
+
+  @media print {
+    .rs-actions button {
+      display: none;
+    }
+  }
+</style>

@@ -5,7 +5,7 @@ import { contact, web3formsKey } from '../lib/site';
 ---
 <BaseLayout title="Contact" description="Get in touch with Urja Morendha about roles, projects or a case study walkthrough.">
   <header class="page-head wrap">
-    <h1>Say hello.</h1>
+    <h1>Say hello</h1>
     <p class="lede">For roles, projects, or a walkthrough of a locked case study.</p>
   </header>
 
@@ -48,7 +48,7 @@ import { contact, web3formsKey } from '../lib/site';
         <input id="f-email" name="email" type="email" autocomplete="email" required />
       </div>
       <div class="field">
-        <label for="f-topic">What it's about</label>
+        <label for="f-topic">What it’s about</label>
         <select id="f-topic" name="topic">
           <option>A role or internship</option>
           <option>A project</option>
@@ -62,7 +62,7 @@ import { contact, web3formsKey } from '../lib/site';
       </div>
 
       <button class="send" type="submit">Send message</button>
-      <p class="form-status" role="status" aria-live="polite"></p>
+      <p class="form-status" role="status" aria-live="polite" tabindex="-1"></p>
     </form>
 
     <Sprig class="contact-sprig" width={120} leaves={7} />
@@ -70,7 +70,7 @@ import { contact, web3formsKey } from '../lib/site';
 </BaseLayout>
 
 <script>
-  // Prefill the topic when arriving from a locked case study: /contact?walkthrough=sourcebook
+  // Prefill the topic when arriving from a locked case study: /contact?walkthrough=signed-off
   const params = new URLSearchParams(location.search);
   const form = document.querySelector<HTMLFormElement>('#contact-form');
   const status = form?.querySelector<HTMLParagraphElement>('.form-status');
@@ -81,17 +81,40 @@ import { contact, web3formsKey } from '../lib/site';
     msg.value = `I'd like a walkthrough of ${params.get('walkthrough')}.`;
   }
 
+  // A short sideways nudge draws the eye to an error; skipped when motion is reduced.
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function nudge(el: HTMLElement) {
+    if (still) return;
+    el.animate(
+      [{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(-3px)' }, { transform: 'translateX(0)' }],
+      { duration: 300, easing: 'ease-out' },
+    );
+  }
+
+  // Clear a field's error as soon as it becomes valid.
+  form?.addEventListener('input', (e) => {
+    const f = e.target as HTMLInputElement;
+    if (f.getAttribute('aria-invalid') === 'true' && f.checkValidity()) f.setAttribute('aria-invalid', 'false');
+  });
+
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!status || !sendBtn) return;
+    // Mark exactly which fields need attention, so the error is never only a colour.
+    form.querySelectorAll<HTMLInputElement>('input:not([type=hidden]), textarea, select').forEach((f) => {
+      f.setAttribute('aria-invalid', String(!f.checkValidity()));
+    });
     if (!form.checkValidity()) {
       const first = form.querySelector<HTMLElement>(':invalid');
       status.textContent = 'Add your name, a valid email and a message, then send.';
       status.dataset.state = 'error';
+      nudge(status);
       first?.focus();
       return;
     }
     sendBtn.disabled = true;
+    sendBtn.setAttribute('aria-busy', 'true');
+    sendBtn.dataset.state = 'sending';
     sendBtn.textContent = 'Sending…';
     status.textContent = '';
     try {
@@ -105,12 +128,19 @@ import { contact, web3formsKey } from '../lib/site';
       form.reset();
       status.textContent = 'Message sent. I usually reply within two days.';
       status.dataset.state = 'ok';
+      sendBtn.dataset.state = 'sent';
       sendBtn.textContent = 'Sent';
+      status.focus();
     } catch {
       status.textContent = 'The message didn\u2019t send. Check your connection and try again, or email ukmorendha@gmail.com.';
       status.dataset.state = 'error';
       sendBtn.disabled = false;
+      delete sendBtn.dataset.state;
       sendBtn.textContent = 'Send message';
+      nudge(status);
+      status.focus();
+    } finally {
+      sendBtn.removeAttribute('aria-busy');
     }
   });
 
@@ -228,7 +258,7 @@ import { contact, web3formsKey } from '../lib/site';
     border-radius: 99px;
     padding: 0.85rem 1.6rem;
     cursor: pointer;
-    transition: transform var(--dur-fast) var(--ease-bounce), background-color var(--dur-fast);
+    transition: transform var(--dur-fast) var(--ease-bounce), background-color var(--dur-fast), var(--press-t);
   }
 
   .send:hover {
@@ -237,9 +267,32 @@ import { contact, web3formsKey } from '../lib/site';
   }
 
   .send:disabled {
-    opacity: 0.6;
-    cursor: default;
+    background: var(--ink-soft);
+    cursor: not-allowed;
     transform: none;
+  }
+
+  .send[data-state='sending'] {
+    cursor: progress;
+  }
+
+  .send[data-state='sent'] {
+    background: var(--mint);
+    color: var(--ink);
+  }
+
+  .form [aria-invalid='true'] {
+    border-color: var(--error);
+    box-shadow: inset 0 0 0 1px var(--error);
+  }
+
+  .form-status:focus {
+    outline: none;
+  }
+
+  .form-status:focus-visible {
+    outline: 2px solid var(--cobalt);
+    outline-offset: 3px;
   }
 
   .form-status {
@@ -248,7 +301,7 @@ import { contact, web3formsKey } from '../lib/site';
   }
 
   .form-status[data-state='error'] {
-    color: #b2402a;
+    color: var(--error);
   }
 
   .form-status[data-state='ok'] {

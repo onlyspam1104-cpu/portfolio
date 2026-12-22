@@ -1,0 +1,8 @@
+---
+// The four-point star from Urja's monogram, used on its own as the site's small spark.
+interface Props { class?: string; [key: string]: unknown }
+const { class: cls, ...rest } = Astro.props;
+---
+<svg {...rest} class={cls} viewBox="-50 -50 100 100" aria-hidden="true" focusable="false">
+  <path d="M0 -50 C6 -10 10 -6 50 0 C10 6 6 10 0 50 C-6 10 -10 6 -50 0 C-10 -6 -6 -10 0 -50Z" fill="currentColor" />
+</svg>

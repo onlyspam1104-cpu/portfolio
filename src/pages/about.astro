@@ -1,19 +1,23 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Sprig from '../components/site/Sprig.astro';
+import Sticker from '../components/site/Sticker.astro';
+import Cut from '../components/site/Cut.astro';
+import { beyond } from '../lib/site';
 ---
 <BaseLayout title="About" description="About Urja Morendha: designer by degree, researcher by instinct.">
   <section class="about wrap">
-    <div class="about-photo placeholder" role="img" aria-label="Portrait placeholder">
-      Placeholder<br />portrait
-    </div>
+    <figure class="about-photo">
+      <img src="/images/me/portrait-garden.jpg" alt="Urja smiling among green leaves in a garden." width="510" height="600" />
+      <Sticker name="spark" width="4rem" rotate={-12} class="about-photo-sticker" />
+    </figure>
 
     <div class="about-text">
       <h1 class="about-title">
-        Designer by degree, researcher by instinct, and chronic <span class="serif">overthinker</span> by choice.
+        <Cut tone="rose" scrap="4.35em" tilt={-1.5}>Designer by degree, researcher by instinct, and chronic overthinker by choice.</Cut>
       </h1>
       <p class="about-body">
-        I love untangling complex problems, finding patterns in human behavior, and designing experiences that feel simple on the surface, even when they're backed by hours of questioning, testing, and iteration.
+        I love untangling complex problems, finding patterns in human behavior, and designing experiences that feel simple on the surface, even when they’re backed by hours of questioning, testing, and iteration.
       </p>
       <p class="hand about-note">B.Des, IIT Delhi, class of 2027</p>
     </div>
@@ -21,8 +25,40 @@ import Sprig from '../components/site/Sprig.astro';
     <Sprig class="about-sprig" width={110} leaves={7} flip />
   </section>
 
-  <section class="wrap about-later">
-    <div class="placeholder later-box">Placeholder. How I work, Currently, Recognition and Beyond design arrive in stage 8.</div>
+  <section class="band band--mint ab-band" aria-labelledby="ab-now">
+    <div class="wrap ab-cols">
+      <div>
+        <h2 id="ab-now">Currently</h2>
+        <p class="ab-big">Writing my thesis, Under the Surface of the Feed: research with children aged 9 to 12 on persuasive digital design.</p>
+      </div>
+      <dl class="ab-facts">
+        <div><dt>Studying</dt><dd>B.Des, IIT Delhi, July 2023 to May 2027. CGPA 8.93, department rank 2.</dd></div>
+        <div><dt>Interned at</dt><dd>Zidio Development, UI/UX, 2026. Soapy Twist, packaging, 2025.</dd></div>
+        <div><dt>Based in</dt><dd>New Delhi, open to relocation.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="wrap ab-sec" aria-labelledby="ab-rec">
+    <h2 id="ab-rec">Recognition</h2>
+    <ul class="ab-rec">
+      <li><strong>5th place</strong> Adobe NEXT Campus Days, 2026</li>
+      <li><strong>Design patent</strong> Indian application No. 473209-001, 2025</li>
+      <li><strong>Dean’s certificate</strong> Appreciation from the Dean of International Programmes, IIT Delhi, 2025</li>
+      <li><strong>Four campus roles</strong> BECON Executive, International Programmes Coordinator, Creative Coordinator for Rendezvous’24 and TRYST’25, OCS design team</li>
+    </ul>
+  </section>
+
+  <section class="band band--rose ab-band band--flush-end" id="beyond-design" aria-labelledby="ab-beyond">
+    <div class="wrap">
+      <h2 id="ab-beyond">Beyond design</h2>
+      <p class="ab-big">Cafés, food, and the small things I notice on the way somewhere else.</p>
+      <ul class="ab-photos">
+        {beyond.map((b) => (
+          <li><img src={b.src} alt={b.alt} loading="lazy" decoding="async" /><span class="hand">{b.caption}</span></li>
+        ))}
+      </ul>
+    </div>
   </section>
 </BaseLayout>
 
@@ -37,9 +73,124 @@ import Sprig from '../components/site/Sprig.astro';
   }
 
   .about-photo {
-    aspect-ratio: 4 / 5;
-    border-radius: 4px;
+    position: relative;
+    margin: 0;
+    padding: 0.7rem 0.7rem 2.6rem;
+    background: var(--print);
+    box-shadow: var(--shadow-print);
     transform: rotate(-2deg);
+  }
+
+  .about-photo img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .about-photo :global(.about-photo-sticker) {
+    right: -1.5rem;
+    top: -1.5rem;
+  }
+
+  .ab-band {
+    margin-top: var(--space-6);
+    padding-block: var(--space-6);
+  }
+
+  .ab-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: var(--space-4) var(--gutter);
+  }
+
+  .ab-band h2,
+  .ab-sec h2 {
+    font-size: var(--step-2);
+    text-wrap: balance;
+  }
+
+  .ab-big {
+    margin-top: var(--space-2);
+    max-width: 34ch;
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .ab-facts {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+  }
+
+  .ab-facts dt {
+    font-weight: 700;
+  }
+
+  .ab-facts dd {
+    margin: 0;
+  }
+
+  .ab-sec {
+    margin-top: var(--space-6);
+  }
+
+  .ab-rec {
+    list-style: none;
+    margin: var(--space-3) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  .ab-rec li {
+    display: grid;
+    gap: 0.3rem;
+    padding: var(--space-3);
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    background: var(--print);
+  }
+
+  .ab-rec li:nth-child(1) { background: var(--butter); }
+  .ab-rec li:nth-child(3) { background: var(--mint); }
+
+  .ab-rec strong {
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+  }
+
+  .ab-photos {
+    list-style: none;
+    margin: var(--space-4) 0 0;
+    padding: 0;
+    columns: 4 12rem;
+    column-gap: var(--space-3);
+  }
+
+  .ab-photos li {
+    break-inside: avoid;
+    margin-bottom: var(--space-3);
+    padding: 0.5rem 0.5rem 0.2rem;
+    background: var(--print);
+    box-shadow: var(--shadow-print);
+  }
+
+  .ab-photos li:nth-child(odd) { rotate: -1.5deg; }
+  .ab-photos li:nth-child(even) { rotate: 1.2deg; }
+
+  .ab-photos img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .ab-photos .hand {
+    display: block;
+    font-size: 1.5rem;
+    color: var(--cobalt);
   }
 
   .about-title {
@@ -71,26 +222,30 @@ import Sprig from '../components/site/Sprig.astro';
     pointer-events: none;
   }
 
-  .about-later {
-    margin-top: var(--space-6);
-  }
-
-  .later-box {
-    min-height: 30vh;
-    border-radius: 6px;
-  }
-
   @media (max-width: 860px) {
     .about {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
 
     .about-photo {
       max-width: 18rem;
     }
 
+    .ab-cols {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ab-rec {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
     .about-sprig {
       display: none;
+    }
+  }
+  @media (max-width: 520px) {
+    .ab-rec {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

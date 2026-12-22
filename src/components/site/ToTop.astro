@@ -1,0 +1,128 @@
+---
+// Back to top: shows after one screen of scrolling. The ring around it fills with page progress,
+// so it also tells you how far down a long page you are. Hidden from view (and from the tab order)
+// until it is useful.
+---
+<button class="to-top" type="button" data-to-top aria-label="Back to top" hidden>
+  <svg class="to-top-ring" viewBox="0 0 48 48" aria-hidden="true">
+    <circle class="to-top-track" cx="24" cy="24" r="21" />
+    <circle class="to-top-fill" cx="24" cy="24" r="21" pathLength="1" data-to-top-fill />
+  </svg>
+  <svg class="to-top-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" /></svg>
+</button>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('[data-to-top]');
+  const fill = document.querySelector<SVGCircleElement>('[data-to-top-fill]');
+  if (btn && fill) {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    btn.hidden = false;
+    let ticking = false;
+    let shown = false;
+    const update = () => {
+      ticking = false;
+      const max = document.documentElement.scrollHeight - innerHeight;
+      const p = max > 0 ? Math.min(1, scrollY / max) : 0;
+      fill.style.strokeDashoffset = String(1 - p);
+      const want = scrollY > innerHeight;
+      if (want !== shown) {
+        shown = want;
+        btn.classList.toggle('is-shown', want);
+        btn.tabIndex = want ? 0 : -1;
+        btn.setAttribute('aria-hidden', String(!want));
+      }
+    };
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    addEventListener('resize', update);
+    update();
+    btn.addEventListener('click', () => {
+      scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
+      // Put keyboard focus back at the start of the page, without a second jump.
+      document.querySelector<HTMLElement>('.nav-home')?.focus({ preventScroll: true });
+    });
+  }
+</script>
+
+<style>
+  .to-top {
+    position: fixed;
+    z-index: 60;
+    right: calc(var(--frame-inset) + 1rem);
+    bottom: calc(var(--frame-inset) + 1rem);
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--paper);
+    cursor: pointer;
+    transition:
+      opacity var(--dur-micro) var(--ease-exit),
+      transform var(--dur-micro) var(--ease-exit),
+      visibility 0s linear var(--dur-micro),
+      background-color var(--dur-micro) var(--ease-snap),
+      var(--press-t);
+  }
+
+  .to-top.is-shown {
+    transition:
+      opacity var(--dur-settle) var(--ease-snap),
+      transform var(--dur-settle) var(--ease-bounce),
+      visibility 0s,
+      background-color var(--dur-micro) var(--ease-snap),
+      var(--press-t);
+  }
+
+  .to-top:hover {
+    background: var(--cobalt);
+  }
+
+  .to-top:hover .to-top-arrow {
+    transform: translateY(-2px);
+  }
+
+  .to-top:focus-visible {
+    outline: 3px solid var(--cobalt);
+    outline-offset: 3px;
+  }
+
+  .to-top-ring,
+  .to-top-arrow {
+    grid-area: 1 / 1;
+  }
+
+  .to-top-ring {
+    width: 100%;
+    height: 100%;
+    rotate: -90deg;
+  }
+
+  .to-top-track,
+  .to-top-fill {
+    fill: none;
+    stroke-width: 3;
+  }
+
+  .to-top-track {
+    stroke: color-mix(in srgb, var(--paper) 22%, transparent);
+  }
+
+  .to-top-fill {
+    stroke: var(--butter);
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+
+  .to-top-arrow {
+    transition: transform var(--dur-micro) var(--ease-snap);
+  }
+
+  @media print {
+    .to-top {
+      display: none;
+    }
+  }
+</style>

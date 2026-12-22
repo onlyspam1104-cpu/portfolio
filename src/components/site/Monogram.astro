@@ -1,21 +1,38 @@
 ---
-// UM monogram: the U's right stem is also the M's first stem.
+// Urja's UM monogram. The letters are her artwork used as a mask, so they take the ink token;
+// the star inside the U is drawn separately so it can carry cobalt and move on its own.
+import Spark from './Spark.astro';
 interface Props { size?: number; class?: string; [key: string]: unknown }
-const { size = 34, class: cls, ...rest } = Astro.props;
+const { size = 46, class: cls, ...rest } = Astro.props;
 ---
-<svg
-  {...rest}
-  class={cls}
-  width={size}
-  height={size * (28 / 34)}
-  viewBox="0 0 34 28"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2.2"
-  stroke-linecap="round"
-  stroke-linejoin="round"
-  aria-hidden="true"
->
-  <path d="M4 4v11a6 6 0 0 0 12 0V4" />
-  <path d="M16 24V4l7 11 7-11v20" />
-</svg>
+<span {...rest} class:list={['mono', cls]} style={`--mono-w:${size}px`} aria-hidden="true">
+  <span class="mono-letters"></span>
+  <Spark class="mono-spark" />
+</span>
+
+<style>
+  .mono {
+    position: relative;
+    display: inline-block;
+    width: var(--mono-w);
+    aspect-ratio: 480 / 314;
+  }
+
+  .mono-letters {
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    -webkit-mask: url('/images/monogram-nostar.png') center / contain no-repeat;
+    mask: url('/images/monogram-nostar.png') center / contain no-repeat;
+  }
+
+  .mono :global(.mono-spark) {
+    position: absolute;
+    left: 39.4%;
+    top: 46%;
+    width: 21%;
+    translate: -50% -50%;
+    color: var(--cobalt);
+    transition: transform var(--dur-base) var(--ease-bounce);
+  }
+</style>

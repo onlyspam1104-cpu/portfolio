@@ -1,0 +1,159 @@
+---
+import { contact } from '../../lib/site';
+---
+<section class="band band--coral cta-band band--flush-end" aria-labelledby="cta-title">
+<div class="cta wrap">
+  <h2 id="cta-title" class="cta-title">Got a tangled problem? I’d love to untangle it with you.</h2>
+  <div class="cta-actions">
+    <a class="cta-mail press" href={`mailto:${contact.email}`}>Write to me</a>
+    <button class="cta-copy" type="button" data-copy={contact.email}>
+      <svg class="cta-tick" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" pathLength="1" /></svg>
+      <span class="cta-copy-label">Copy email</span>
+    </button>
+    <p class="visually-hidden" role="status" aria-live="polite" data-copy-status></p>
+    <ul class="cta-links">
+      {contact.links.slice(0, 2).map((l) => <li><a href={l.href} target="_blank" rel="noopener">{l.label}</a></li>)}
+      <li><a href="/files/Urja_Morendha_Resume.pdf" target="_blank" rel="noopener">Resume<span class="visually-hidden"> (PDF, opens in a new tab)</span></a></li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
+    const label = btn.querySelector<HTMLElement>('.cta-copy-label')!;
+    const live = document.querySelector<HTMLElement>('[data-copy-status]');
+    let timer = 0;
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy!);
+        label.textContent = 'Copied';
+        if (live) live.textContent = 'Email address copied to the clipboard.';
+        btn.classList.add('is-done');
+      } catch {
+        // No clipboard access: show the address so it can be selected by hand.
+        label.textContent = btn.dataset.copy!;
+        if (live) live.textContent = `Copy did not work. The address is ${btn.dataset.copy}.`;
+      }
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        label.textContent = 'Copy email';
+        btn.classList.remove('is-done');
+        if (live) live.textContent = '';
+      }, 2000);
+    });
+  });
+</script>
+
+<style>
+  .cta-band {
+    padding-block: var(--space-6);
+  }
+
+  .cta-title {
+    max-width: 18ch;
+    font-size: var(--step-1);
+    font-weight: 700;
+  }
+
+  .cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    margin-top: var(--space-4);
+  }
+
+  .cta-mail,
+  .cta-copy {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 var(--space-3);
+    border-radius: 99px;
+    font: 700 1rem/1 var(--font-body);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: transform var(--dur-fast) var(--ease-calm), background-color var(--dur-fast) var(--ease-calm), color var(--dur-fast) var(--ease-calm), var(--press-t);
+  }
+
+  .cta-mail {
+    background: var(--ink);
+    color: var(--paper);
+    text-decoration: none;
+    border: 1px solid var(--ink);
+  }
+
+  .cta-mail:hover {
+    background: var(--cobalt);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+
+  .cta-copy {
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--ink);
+  }
+
+  .cta-copy:hover {
+    background: var(--butter);
+  }
+
+  .cta-copy.is-done {
+    background: var(--mint);
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  .cta-copy {
+    gap: 0;
+  }
+
+  /* The tick takes no room until it is needed, then draws itself in */
+  .cta-tick {
+    width: 0;
+    opacity: 0;
+    transition: opacity var(--dur-micro) var(--ease-snap);
+  }
+
+  .cta-tick path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset var(--dur-settle) var(--ease-snap) var(--dur-press);
+  }
+
+  .cta-copy.is-done {
+    gap: 0.45rem;
+  }
+
+  .cta-copy.is-done .cta-tick {
+    width: 16px;
+    opacity: 1;
+  }
+
+  .cta-copy.is-done .cta-tick path {
+    stroke-dashoffset: 0;
+  }
+
+  .cta-copy:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .cta-links {
+    display: flex;
+    gap: var(--space-3);
+    margin: 0 0 0 var(--space-2);
+    padding: 0;
+    list-style: none;
+    font-weight: 650;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cta-mail,
+    .cta-copy {
+      transition: none;
+    }
+  }
+</style>

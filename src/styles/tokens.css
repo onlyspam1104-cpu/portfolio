@@ -1,25 +1,46 @@
 /* Design tokens — the single source for colour, type, space and motion. */
 :root {
   /* Colour (from the brief) */
-  --paper: #f1eee5;
-  --ink: #25272a;
-  --cobalt: #485bc7;
-  --rose: #e6a5a0;
-  --coral: #e76c50;
-  --sage: #829477;
+  --paper: #fff8ec;
+  --ink: #1e1f24;
+  --cobalt: #3b4ef0;
+  --rose: #ffb3c1;
+  --coral: #ff6a3d;
+  --sage: #3f9c5f;
+  --butter: #ffd84d;
+  --mint: #9fe3c0;
 
   /* Derived neutrals: ink at lower strength on paper */
-  --ink-soft: #5a5c60;   /* secondary text, 6.1:1 on paper */
-  --rule: #c9c4b6;       /* fine dividers */
-  --paper-deep: #e7e2d5; /* recessed surfaces */
+  --ink-soft: #4f5057;   /* secondary text, 7:1 on paper */
+  --rule: #e6d8bd;       /* fine dividers */
+  --paper-deep: #f8ead0; /* recessed surfaces */
+  --error: #b2402a;      /* form errors */
 
   /* Per-project accent: case studies override this */
   --project-accent: var(--cobalt);
+  --project-ink: var(--paper);
+
+  /* Project accents (chips, numbers, rules and the hover ink pour only) */
+  --accent-swiggy: #fc7a1e;
+  --accent-bookmyshow: #ee2a4f;
+  --accent-nomm: #62d8a0;
+  --accent-locked: var(--ink);
+
+  /* Photo mount: the white border of a printed snapshot */
+  --print: #fffdf8;
+
+  /* The Curious Form test hero (/lab/curious-form): its own brief palette */
+  --cf-ivory: #f1eee5;
+  --cf-ink: #25272a;
+  --cf-cobalt: #485bc7;
+  --cf-coral: #e76c50;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --tape: color-mix(in srgb, var(--butter) 80%, transparent);
+  --shadow-print: 0 1px 1px rgb(30 31 36 / 0.08), 0 12px 26px -12px rgb(30 31 36 / 0.4);
 
   /* Type families */
   --font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', system-ui, sans-serif;
   --font-body: 'Manrope Variable', 'Manrope', system-ui, sans-serif;
-  --font-serif: 'Instrument Serif', Georgia, serif;
   --font-hand: 'Reenie Beanie', 'Segoe Print', cursive;
 
   /* Type scale (fluid) */
@@ -41,14 +62,25 @@
   --space-4: 2.5rem;
   --space-5: 4rem;
   --space-6: clamp(5rem, 10vw, 9rem);
+  --space-7: clamp(7.5rem, 14vw, 12rem);
   --measure: 62ch;
+  --container: 1480px;
 
   /* Motion */
   --ease-calm: cubic-bezier(0.22, 0.61, 0.36, 1);       /* power2.out */
-  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);      /* back.out(1.4) */
+  --ease-bounce: cubic-bezier(0.2, 0, 0, 1);             /* UI controls settle without overshoot; stickers and prints keep their physics in GSAP */
   --dur-fast: 0.3s;
   --dur-base: 0.5s;
   --dur-slow: 0.8s;
+  --ease-snap: cubic-bezier(0.2, 0, 0, 1);              /* snappy UI */
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);              /* ease-in, for things leaving */
+  --dur-press: 0.09s;   /* a control going down under the finger */
+  --dur-micro: 0.18s;   /* underline draw, chip state */
+  --dur-settle: 0.24s;  /* spring back after a press */
+  --dur-reflow: 0.32s;  /* filtered cards finding their place */
+  --dur-page: 0.22s;    /* cross-page fade */
+  /* Appended to a control's transition list so a press springs back */
+  --press-t: scale var(--dur-settle) var(--ease-bounce);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -56,5 +88,10 @@
     --dur-fast: 0.01s;
     --dur-base: 0.01s;
     --dur-slow: 0.01s;
+    --dur-press: 0.01s;
+    --dur-micro: 0.01s;
+    --dur-settle: 0.01s;
+    --dur-reflow: 0.01s;
+    --dur-page: 0.01s;
   }
 }

@@ -1,0 +1,261 @@
+---
+import Sprig from '../site/Sprig.astro';
+import Sticker from '../site/Sticker.astro';
+import { playgroundTeaser } from '../../lib/site';
+---
+<section class="band band--butter pg-band" aria-labelledby="pg-title">
+<div class="pg wrap">
+  <h2 id="pg-title" class="pg-title">Playground</h2>
+  <p class="pg-lede">Smaller pieces: type, data, packaging and kits.</p>
+
+  <div class="pg-book" data-pg-book>
+    <div class="pg-page pg-left">
+      <ol class="pg-list">
+        {playgroundTeaser.map((p, i) => (
+          <li>
+            <a class="pg-item" href={p.href ?? '/work#playground'} {...(p.href ? { target: '_blank', rel: 'noopener' } : {})} data-pg-item={i} aria-describedby={`pg-line-${i}`}>
+              <span class="pg-num">{String(i + 1).padStart(2, '0')}</span>
+              <span class="pg-name">{p.title}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+      <p class="hand pg-hint" aria-hidden="true">point at one, the page turns</p>
+    </div>
+
+    <div class="pg-page pg-right" aria-live="polite">
+      {playgroundTeaser.map((p, i) => (
+        <div class:list={['pg-sheet', { 'is-on': i === 0 }]} data-pg-sheet={i}>
+          {p.img ? (
+            <img class="pg-sheet-img" src={p.img} alt={p.alt} loading="lazy" decoding="async" />
+          ) : (
+            <p class="pg-sheet-title" aria-hidden="true">{p.title}</p>
+          )}
+          <p class="pg-sheet-line" id={`pg-line-${i}`}>{p.line}</p>
+        </div>
+      ))}
+      <Sprig class="pg-sprig" width={84} leaves={6} flip />
+    </div>
+  </div>
+
+  <a class="pg-link" href="/work#playground">Open the playground</a>
+  <Sticker name="magnifier" width="clamp(4.5rem, 7vw, 6.5rem)" rotate={14} class="pg-sticker" />
+</div>
+</section>
+
+<script>
+  const book = document.querySelector<HTMLElement>('[data-pg-book]');
+  if (book) {
+    const sheets = [...book.querySelectorAll<HTMLElement>('[data-pg-sheet]')];
+    let current = 0;
+    const show = (i: number) => {
+      if (i === current) return;
+      const dir = i > current ? 'fwd' : 'back';
+      sheets.forEach((s, k) => {
+        s.classList.toggle('is-on', k === i);
+        s.dataset.dir = dir;
+      });
+      current = i;
+    };
+    book.querySelectorAll<HTMLElement>('[data-pg-item]').forEach((a) => {
+      const i = Number(a.dataset.pgItem);
+      a.addEventListener('pointerenter', () => show(i));
+      a.addEventListener('focus', () => show(i));
+    });
+  }
+</script>
+
+<style>
+  .pg-band {
+    padding-block: var(--space-6);
+  }
+
+  .pg {
+    position: relative;
+  }
+
+  .pg :global(.pg-sticker) {
+    right: calc(var(--gutter) + var(--frame-inset));
+    top: 0;
+  }
+
+  .pg-sheet-img {
+    width: 100%;
+    max-height: clamp(14rem, 22vw, 19rem);
+    object-fit: contain;
+    object-position: left top;
+    border-radius: 4px;
+    box-shadow: var(--shadow-print);
+    justify-self: start;
+    width: auto;
+    max-width: 100%;
+  }
+
+  .pg-title {
+    font-size: var(--step-1);
+  }
+
+  .pg-lede {
+    margin-top: var(--space-2);
+    font-size: var(--step-3);
+  }
+
+  .pg-book {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    margin-top: var(--space-5);
+    padding: var(--space-2);
+    background: var(--cobalt);
+    border-radius: 12px;
+    perspective: 1600px;
+  }
+
+  .pg-page {
+    position: relative;
+    min-height: clamp(26rem, 38vw, 33rem);
+    padding: var(--space-4) clamp(1.5rem, 3.5vw, 3.5rem);
+    background:
+      repeating-linear-gradient(to bottom, transparent 0 2rem, var(--rule) 2rem calc(2rem + 1px)),
+      var(--print);
+  }
+
+  .pg-left {
+    border-radius: 6px 0 0 6px;
+    box-shadow: inset -18px 0 24px -20px color-mix(in srgb, var(--ink) 45%, transparent);
+  }
+
+  .pg-right {
+    border-radius: 0 6px 6px 0;
+    box-shadow: inset 18px 0 24px -20px color-mix(in srgb, var(--ink) 45%, transparent);
+    overflow: hidden;
+    transform-style: preserve-3d;
+  }
+
+  .pg-list {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pg-item {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    padding-block: var(--space-1);
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  .pg-num {
+    font-size: var(--step-small);
+    font-weight: 700;
+    color: var(--cobalt);
+  }
+
+  .pg-name {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    background: linear-gradient(var(--rose), var(--rose)) 0 88% / 0% 0.35em no-repeat;
+    transition: background-size var(--dur-base) var(--ease-calm);
+  }
+
+  .pg-item:hover .pg-name,
+  .pg-item:focus-visible .pg-name {
+    background-size: 100% 0.35em;
+  }
+
+  .pg-item:active .pg-name {
+    color: var(--cobalt);
+  }
+
+  .pg-hint {
+    position: absolute;
+    left: clamp(1.5rem, 3.5vw, 3.5rem);
+    bottom: var(--space-3);
+    transform: rotate(-2deg);
+  }
+
+  .pg-sheet {
+    position: absolute;
+    inset: var(--space-4) clamp(1.5rem, 3.5vw, 3.5rem);
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+    opacity: 0;
+    transform-origin: 0 50%;
+    transform: rotateY(-35deg);
+    transition: opacity var(--dur-fast) var(--ease-calm), transform var(--dur-base) var(--ease-calm);
+    pointer-events: none;
+  }
+
+  .pg-sheet[data-dir='back'] {
+    transform: rotateY(20deg);
+  }
+
+  .pg-sheet.is-on {
+    opacity: 1;
+    transform: none;
+  }
+
+  .pg-sheet-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 5.5vw, 5rem);
+    font-weight: 780;
+    font-stretch: 80%;
+    letter-spacing: -0.04em;
+    line-height: 0.95;
+    color: var(--ink);
+    overflow-wrap: break-word;
+    min-width: 0;
+  }
+
+  .pg-sheet-line {
+    max-width: 30ch;
+    font-size: var(--step-3);
+    line-height: 1.45;
+  }
+
+  .pg :global(.pg-sprig) {
+    position: absolute;
+    right: var(--space-3);
+    bottom: calc(-1 * var(--space-2));
+    color: var(--sage);
+  }
+
+  .pg-link {
+    display: inline-block;
+    margin-top: var(--space-4);
+    font-weight: 700;
+    text-decoration-color: var(--ink);
+    text-decoration-thickness: 2px;
+  }
+
+  @media (max-width: 760px) {
+    .pg-book {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .pg-left {
+      border-radius: 6px;
+      min-height: 0;
+      padding-bottom: var(--space-5);
+    }
+
+    .pg-right,
+    .pg-hint {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pg-sheet {
+      transform: none !important;
+      transition: opacity var(--dur-fast) linear;
+    }
+  }
+</style>
