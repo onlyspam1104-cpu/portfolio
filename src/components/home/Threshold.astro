@@ -1,47 +1,112 @@
 ---
-// The threshold: the signature scroll moment. One pinned stage, one scrubbed GSAP timeline, CSS 3D only.
-// Without scripting, or with reduced motion, it is a still: the paper window standing open on the tunnel.
-import Sprig from '../site/Sprig.astro';
+// The threshold: the signature scroll moment. One pinned stage and one scrubbed GSAP timeline, CSS 3D only.
+// It is a single camera move: past cut-paper clouds and pieces of real work, through a window, down a square
+// tunnel whose four walls are giant words, and out onto paper, where the letters of the next heading land.
+// Without scripting, or with reduced motion, it is only the title above the projects.
 import Spark from '../site/Spark.astro';
-import { tunnelWords } from '../../lib/site';
+import Sprig from '../site/Sprig.astro';
+import Cloud from './Cloud.astro';
 
-const walls = [0, 1, 2, 3].map((w) => tunnelWords.filter((_, i) => i % 4 === w));
-const pages = [
-  { x: -34, y: -22, z: -300, r: -9, kind: 'sprig' },
-  { x: 30, y: -26, z: -700, r: 7, kind: 'word', text: 'people' },
-  { x: -30, y: 24, z: -1100, r: 5, kind: 'word', text: 'patterns' },
-  { x: 36, y: 20, z: -500, r: -6, kind: 'sprig' },
-  { x: 6, y: -34, z: -1400, r: 3, kind: 'word', text: 'possibilities' },
-  { x: -8, y: 34, z: -900, r: -4, kind: 'lines' },
-];
+const P = 900; // the scene's perspective, in px: must match .th-scene
+
+// Everything is placed by where it sits on screen at rest (x in vw, y in svh, from the centre; w in vw) and by
+// how far away it is (z). Its real position is worked back from that, so the still picture stays composed.
+type Item = {
+  x: number; y: number; z: number; w: number; r?: number; far?: boolean; // far: left out on phones
+  px?: number; py?: number; pw?: number; // phone placement
+  cloud?: [string, string, string]; flip?: boolean;
+  img?: string; iw?: number; ih?: number; cut?: boolean; phone?: boolean;
+  word?: string; tone?: string; spark?: string;
+};
+const items: Item[] = [
+  // Around the window
+  { x: -15, y: 17, z: -1080, w: 19, px: -30, py: 15, pw: 42, cloud: ['print', 'mint', 'cobalt'] },
+  { x: 16, y: 20, z: -1010, w: 17, flip: true, px: 32, py: 18, pw: 40, cloud: ['butter', 'coral', 'print'] },
+  { x: 14, y: -21, z: -1050, w: 12, px: 34, py: -19, pw: 30, cloud: ['print', 'rose', 'coral'] },
+  { x: -14, y: -24, z: -960, w: 11, flip: true, far: true, cloud: ['mint', 'print', 'sage'] },
+  // Pieces of the work
+  { x: -20, y: -26, z: -640, w: 6.4, r: -7, px: -30, py: -27, pw: 17, img: '/images/work/swiggy/v2-compare.jpg', iw: 560, ih: 1212, phone: true },
+  { x: 21, y: -25, z: -600, w: 6.4, r: 8, far: true, img: '/images/work/nomm/home.jpg', iw: 393, ih: 852, phone: true },
+  { x: -33, y: -7, z: -430, w: 13, r: -9, px: -33, py: -4, pw: 27, img: '/images/play/cravings-poster.jpg', iw: 957, ih: 1354 },
+  { x: 34, y: -9, z: -400, w: 13, r: 6, px: 32, py: -31, pw: 27, img: '/images/play/dvirekh-bag.webp', iw: 677, ih: 969, cut: true },
+  { x: 27, y: 25, z: -300, w: 23, r: -3, px: 24, py: 30, pw: 50, img: '/images/play/nurture-kit.webp', iw: 1400, ih: 931, cut: true },
+  { x: -23, y: 28, z: -260, w: 10.5, r: 7, px: -27, py: 30, pw: 26, img: '/images/work/thesis/mood-joyful.webp', iw: 440, ih: 355, cut: true },
+  { x: -44, y: 11, z: -240, w: 8.5, r: 9, far: true, img: '/images/work/thesis/mood-uncontrollable.webp', iw: 367, ih: 440, cut: true },
+  { x: 45, y: 6, z: -220, w: 7.5, r: -8, far: true, img: '/images/work/thesis/mood-happy.webp', iw: 402, ih: 440, cut: true },
+  // Sketchbook pages
+  { x: -4, y: 35, z: -520, w: 9.5, r: -5, px: -16, py: 41, pw: 22, word: 'patterns', tone: 'butter' },
+  { x: 8, y: -36, z: -700, w: 8.5, r: 5, far: true, word: 'people', tone: 'mint' },
+  { x: -9, y: -38, z: -340, w: 9, r: -10, px: 4, py: -41, pw: 22, word: 'possibilities', tone: 'print' },
+  // Sparks
+  { x: -26, y: 6, z: -760, w: 2.6, px: -38, py: 22, pw: 6, spark: 'cobalt' },
+  { x: 25, y: 5, z: -820, w: 2.2, px: 39, py: 6, pw: 6, spark: 'coral' },
+  { x: 32, y: -38, z: -260, w: 3.2, far: true, spark: 'butter' },
+  { x: -31, y: 41, z: -140, w: 2.8, far: true, spark: 'cobalt' },
+  // Clouds nearest the camera
+  { x: -44, y: -35, z: -160, w: 32, px: -46, py: -45, pw: 74, cloud: ['print', 'mint', 'butter'] },
+  { x: 46, y: -37, z: -120, w: 30, flip: true, px: 48, py: -46, pw: 66, cloud: ['butter', 'print', 'coral'] },
+  { x: -42, y: 41, z: -90, w: 42, flip: true, px: -44, py: 47, pw: 92, cloud: ['cobalt', 'mint', 'print'] },
+  { x: 42, y: 44, z: -70, w: 40, px: 46, py: 48, pw: 88, cloud: ['print', 'rose', 'coral'] },
+  { x: 3, y: 52, z: -50, w: 34, far: true, cloud: ['coral', 'butter', 'print'] },
+].sort((a, b) => a.z - b.z);
+
+const place = (i: Item) => {
+  const k = (P - i.z) / P;
+  const n = (v: number) => (v * k).toFixed(2);
+  return [
+    `--x:${n(i.x)}vw`, `--y:${n(i.y)}svh`, `--w:${n(i.w)}vw`,
+    `--mx:${n(i.px ?? i.x)}vw`, `--my:${n(i.py ?? i.y)}svh`, `--mw:${n(i.pw ?? i.w * 2)}vw`,
+    `--z:${i.z}px`, `--r:${i.r ?? 0}deg`,
+  ].join(';');
+};
+
+const walls = ['DESIGNER', 'RESEARCHER', 'PEOPLE', 'OVERTHINKER'];
 const title = 'Selected work'.split('');
 ---
 <section id="threshold" class="threshold" aria-labelledby="sw-title" data-threshold>
   <div class="th-stage" data-th-stage>
     <a class="th-skip" href="#work-list">Skip intro</a>
-    <div class="th-scene">
-      {pages.map((p, i) => (
-        <div class={`th-page th-page--${p.kind}`} data-th-page style={`--px:${p.x}vw;--py:${p.y}svh;--pz:${p.z}px;--pr:${p.r}deg;--pi:${i}`} aria-hidden="true">
-          {p.kind === 'sprig' && <Sprig width={70} leaves={6} flip={i % 2 === 1} />}
-          {p.kind === 'word' && <span class="hand">{p.text}</span>}
-        </div>
-      ))}
 
-      <div class="th-window" data-th-window aria-hidden="true">
+    <div class="th-sky" data-th-sky aria-hidden="true">
+      <svg viewBox="-500 -500 1000 1000" preserveAspectRatio="xMidYMid slice">
+        {[470, 370, 280].map((r, i) => <circle r={r} fill={i % 2 ? 'var(--rose)' : 'var(--sky-ring)'} />)}
+        <circle r="200" fill="var(--butter)" />
+      </svg>
+    </div>
+
+    <div class="th-scene th-scene--room" aria-hidden="true">
+      <div class="th-world" data-th-world>
         <div class="th-tunnel" data-th-tunnel>
-          {walls.map((words, w) => (
+          {walls.map((word, w) => (
             <div class={`th-wall th-wall--${w}`}>
-              {words.map((word, i) => <span class:list={['th-word', { 'th-word--blue': (w + i) % 3 === 0 }]} style={`--wi:${i}`}>{word}</span>)}
+              <svg viewBox="0 0 100 300" preserveAspectRatio="none">
+                <text transform={w === 3 ? 'translate(7 8) rotate(90)' : 'translate(93 292) rotate(-90)'} textLength="284" lengthAdjust="spacingAndGlyphs">{word}</text>
+              </svg>
             </div>
           ))}
-          <div class="th-end"><Spark class="th-end-spark" /></div>
+          <div class="th-end"><div data-th-star><Spark /></div></div>
         </div>
-        <div class="th-flap th-flap--l" data-th-flap="l"></div>
-        <div class="th-flap th-flap--r" data-th-flap="r"></div>
+        <div class="th-window">
+          <div class="th-flap th-flap--l" data-th-flap="l"></div>
+          <div class="th-flap th-flap--r" data-th-flap="r"></div>
+          <div class="th-sill"></div>
+          <div class="th-plant"><Sprig width={150} leaves={8} /></div>
+        </div>
       </div>
     </div>
 
-    <p class="th-note hand" aria-hidden="true">words I’d use for myself</p>
+    <div class="th-scene th-scene--air" aria-hidden="true">
+      <div class="th-world" data-th-world data-th-air>
+        {items.map((i) => (
+          <div class:list={['th-item', { 'th-item--far': i.far, 'th-print': i.img && !i.cut && !i.phone, 'th-phone': i.phone, 'th-page': i.word }]} style={place(i) + (i.tone ? `;--tone:var(--${i.tone})` : '') + (i.spark ? `;color:var(--${i.spark})` : '')} data-z={i.z} data-th-item>
+            {i.cloud && <Cloud tones={i.cloud} flip={i.flip} />}
+            {i.img && <img src={i.img} alt="" width={i.iw} height={i.ih} loading="lazy" decoding="async" />}
+            {i.word && <span class="hand">{i.word}</span>}
+            {i.spark && <Spark />}
+          </div>
+        ))}
+      </div>
+    </div>
 
     <h2 id="sw-title" class="th-title">
       <span class="th-title-letters" aria-hidden="true">
@@ -64,18 +129,20 @@ const title = 'Selected work'.split('');
     root.classList.add('is-live');
 
     const stage = root.querySelector<HTMLElement>('[data-th-stage]')!;
-    const win = root.querySelector<HTMLElement>('[data-th-window]')!;
+    const worlds = [...root.querySelectorAll<HTMLElement>('[data-th-world]')];
+    const air = root.querySelector<HTMLElement>('[data-th-air]')!;
     const tunnel = root.querySelector<HTMLElement>('[data-th-tunnel]')!;
-    const pages = [...root.querySelectorAll<HTMLElement>('[data-th-page]')];
     const letters = [...root.querySelectorAll<HTMLElement>('[data-th-letter]')];
-    const note = root.querySelector<HTMLElement>('.th-note')!;
+    const P = 900;
     const mm = gsap.matchMedia();
 
     mm.add({ wide: '(min-width: 761px)', narrow: '(max-width: 760px)' }, (ctx) => {
       const narrow = ctx.conditions!.narrow;
-      const depth = () => parseFloat(getComputedStyle(root).getPropertyValue('--depth')) || 3200;
+      const css = (name: string) => parseFloat(getComputedStyle(root).getPropertyValue(name));
+      const toWindow = css('--away') + P; // where the camera meets the window
+      const total = toWindow + css('--depth') - 170; // stops just short of the tunnel's paper end
+      const at = (cam: number) => (cam / total) * 10; // the timeline time at which the camera has gone this far
 
-      gsap.set(win, { scale: 0.12 });
       gsap.set(letters, {
         x: (i) => (i - letters.length / 2) * (narrow ? 26 : 70) + gsap.utils.random(-30, 30),
         y: (i) => -(letters.length - i) * (narrow ? 34 : 60),
@@ -88,31 +155,44 @@ const title = 'Selected work'.split('');
         scrollTrigger: {
           trigger: stage,
           start: 'top top',
-          end: () => `+=${innerHeight * (narrow ? 1.8 : 2.4)}`,
+          end: () => `+=${innerHeight * (narrow ? 2 : 2.2)}`,
           pin: true,
-          scrub: 0.6,
+          scrub: 1,
           invalidateOnRefresh: true,
         },
       });
 
-      // Beat 2: sketchbook pages drift past as you push in.
-      tl.to(pages, { z: '+=1700', duration: 3, stagger: 0.12, ease: 'power1.in' }, 0)
-        .to(pages, { opacity: 0, duration: 0.6, stagger: 0.12 }, 2.1)
-      // Beat 3: the paper window grows to fill the frame, and its flaps fold open.
-        .to(win, { scale: 1, duration: 2.4, ease: 'power2.in' }, 0.6)
-        .to('[data-th-flap="l"]', { rotationY: -112, duration: 1.2, ease: 'power2.inOut' }, 2.7)
-        .to('[data-th-flap="r"]', { rotationY: 112, duration: 1.2, ease: 'power2.inOut' }, 2.75)
-      // Beat 4: through the tunnel of words, which turns as you go.
-        .fromTo(tunnel, { z: () => -depth() * 0.5, rotationZ: 0 },
-          { z: () => depth() * (narrow ? 0.18 : 0.22), rotationZ: narrow ? 8 : 38, duration: 4.2, ease: 'power1.inOut' }, 2.9)
-        .fromTo(note, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5 }, 3.4)
-        .to(note, { opacity: 0, duration: 0.4 }, 6.1)
-      // Beat 5: the letters of SELECTED WORK land and the page lets go.
-        .to(tunnel, { opacity: 0.4, duration: 0.8 }, 6.6)
-        .to(letters, { x: 0, y: 0, rotation: 0, opacity: 1, duration: 1.1, ease: 'back.out(1.4)', stagger: 0.04 }, 6.5)
-        .to({}, { duration: 0.4 });
+      // One camera move from start to finish; everything else hangs off how far it has gone.
+      tl.to(worlds, { z: total, duration: 10 }, 0)
+        .to('[data-th-sky]', { scale: 2.6, duration: at(toWindow), ease: 'power1.in' }, 0)
+        .to('[data-th-flap="l"]', { rotationY: -122, duration: at(toWindow * 0.6), ease: 'sine.inOut' }, at(toWindow * 0.12))
+        .to('[data-th-flap="r"]', { rotationY: 122, duration: at(toWindow * 0.6), ease: 'sine.inOut' }, at(toWindow * 0.16))
+        .to(tunnel, { rotationZ: 90, duration: 10 - at(toWindow * 0.86), ease: 'sine.inOut' }, at(toWindow * 0.86))
+        // Once the camera is indoors, stop drawing everything it has left behind.
+        .set([air, '[data-th-sky]', '.th-window'], { autoAlpha: 0 }, at(toWindow * 1.02))
+        .to('[data-th-star]', { rotation: 200, duration: 10 }, 0)
+        .to('[data-th-star]', { scale: 0, duration: 1.1, ease: 'power2.in' }, 8.7)
+      // The letters of the heading fall in on a diagonal and straighten up.
+        .to(letters, { x: 0, y: 0, rotation: 0, opacity: 1, duration: 1.2, ease: 'back.out(1.3)', stagger: 0.05 }, 9.75)
+        .to({}, { duration: 0.6 });
 
-      return () => { gsap.set([win, tunnel, letters, note, ...pages], { clearProps: 'all' }); };
+      // With a mouse, the air in front of the window shifts a little, nearer things more than far ones.
+      let off = () => {};
+      if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        const toX = gsap.quickTo(air, 'x', { duration: 0.9, ease: 'power2.out' });
+        const toY = gsap.quickTo(air, 'y', { duration: 0.9, ease: 'power2.out' });
+        const move = (e: PointerEvent) => {
+          toX((0.5 - e.clientX / innerWidth) * 46);
+          toY((0.5 - e.clientY / innerHeight) * 30);
+        };
+        stage.addEventListener('pointermove', move, { passive: true });
+        off = () => stage.removeEventListener('pointermove', move);
+      }
+
+      return () => {
+        off();
+        gsap.set([...worlds, tunnel, ...letters, '[data-th-sky]', '.th-window', '[data-th-flap]', '[data-th-star]'], { clearProps: 'all' });
+      };
     });
   }
 </script>
@@ -120,10 +200,10 @@ const title = 'Selected work'.split('');
 <style>
   .threshold {
     position: relative;
-    --tw: calc(100vw - 2 * var(--frame-inset));
-    --th: calc(100svh - 2 * var(--frame-inset));
-    --sq: 118vmax; /* the tunnel's square cross-section, wider than the window so it fills while turning */
-    --depth: 3200px;
+    --sq: 74vmax;     /* the window and the tunnel behind it are the same square */
+    --depth: 3000px;  /* how long the tunnel is */
+    --away: 1300;     /* how far off the window hangs at rest, in px */
+    --sky-ring: color-mix(in srgb, var(--rose) 82%, var(--coral));
   }
 
   .th-stage {
@@ -133,11 +213,15 @@ const title = 'Selected work'.split('');
     isolation: isolate;
   }
 
+  .threshold.is-live .th-stage {
+    background: var(--rose);
+  }
+
   /* Reachable for the whole pinned stretch, not only on the first screen */
   .th-skip {
     position: absolute;
     z-index: 20;
-    right: calc(var(--gutter) + var(--frame-inset));
+    right: calc(var(--gutter) + var(--frame-inset) + 3.25rem); /* clear of the back-to-top button */
     bottom: calc(var(--space-3) + var(--frame-inset));
     padding: 0.55rem 1rem;
     border: 2px solid var(--ink);
@@ -160,137 +244,98 @@ const title = 'Selected work'.split('');
     transition-duration: 90ms;
   }
 
+  .th-sky,
   .th-scene {
     position: absolute;
     inset: 0;
+  }
+
+  .th-sky svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .th-scene {
     perspective: 900px;
-    transform-style: preserve-3d;
+    pointer-events: none;
   }
 
-  /* Sketchbook pages: visible only in the live sequence */
-  .th-page {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: clamp(7rem, 13vw, 11rem);
-    aspect-ratio: 3 / 4;
-    margin: calc(clamp(7rem, 13vw, 11rem) * -0.666) 0 0 calc(clamp(7rem, 13vw, 11rem) * -0.5);
-    display: none;
-    place-items: center;
-    background:
-      repeating-linear-gradient(to bottom, transparent 0 1.1rem, color-mix(in srgb, var(--ink) 12%, transparent) 1.1rem calc(1.1rem + 1px));
-    border: 1px solid var(--rule);
-    box-shadow: var(--shadow-print);
-    color: var(--sage);
-    background-color: var(--page-bg, var(--print));
-    transform: translate3d(var(--px), var(--py), var(--pz)) rotate(var(--pr));
-  }
-
-  .th-page:nth-child(6n + 2) { --page-bg: var(--rose); }
-  .th-page:nth-child(6n + 3) { --page-bg: var(--butter); }
-  .th-page:nth-child(6n + 4) { --page-bg: var(--mint); }
-  .th-page:nth-child(6n + 6) { --page-bg: var(--coral); }
-
-  .th-page .hand {
-    font-size: 1.7rem;
-    background: var(--print);
-    color: var(--cobalt);
-    padding: 0 var(--space-1);
-  }
-
-  /* The paper window */
-  .th-window {
-    position: relative;
-    width: min(70vw, 60rem);
-    aspect-ratio: 16 / 10;
-    margin: var(--space-4) auto 0;
-    overflow: hidden;
-    perspective: 700px;
-    background: var(--butter);
-    border: 8px solid var(--cobalt);
-    transform-origin: 50% 50%;
-  }
-
-  .th-tunnel {
+  .th-world {
     position: absolute;
     left: 50%;
     top: 50%;
     width: 0;
     height: 0;
     transform-style: preserve-3d;
-    transform: translateZ(calc(var(--depth) * -0.15));
+    will-change: transform;
   }
 
-  .th-wall {
+  /* Things in the air */
+  .th-item {
     position: absolute;
-    left: 50%;
-    top: 50%;
-    width: var(--sq);
-    height: var(--depth);
-    margin: calc(var(--depth) / -2) 0 0 calc(var(--sq) / -2);
-    display: flex;
-    flex-direction: column-reverse;
-    justify-content: space-around;
-    align-items: center;
-    background: var(--wall, var(--paper-deep));
-    color: var(--wall-ink, var(--ink));
-    outline: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
+    left: 0;
+    top: 0;
+    width: var(--w);
+    transform: translate3d(var(--x), var(--y), var(--z)) translate(-50%, -50%) rotate(var(--r));
   }
 
-  .th-wall::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: repeating-linear-gradient(to bottom, transparent 0 7rem, color-mix(in srgb, var(--ink) 14%, transparent) 7rem calc(7rem + 2px));
+  .th-item img,
+  .th-item :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
   }
 
-  /* Four walls: the floor, then the same plane turned a quarter at a time around the tunnel's axis */
-  .th-wall--0 { --wall: var(--butter); }
-  .th-wall--1 { --wall: var(--rose); }
-  .th-wall--2 { --wall: var(--cobalt); --wall-ink: var(--paper); }
-  .th-wall--3 { --wall: var(--mint); }
+  .th-print {
+    padding: calc(var(--w) * 0.035);
+    background: var(--print);
+    box-shadow: var(--shadow-print);
+  }
 
-  .th-wall--0 { transform: rotateZ(0deg) translateY(calc(var(--sq) / 2)) rotateX(90deg); }
-  .th-wall--1 { transform: rotateZ(90deg) translateY(calc(var(--sq) / 2)) rotateX(90deg); }
-  .th-wall--2 { transform: rotateZ(180deg) translateY(calc(var(--sq) / 2)) rotateX(90deg); }
-  .th-wall--3 { transform: rotateZ(270deg) translateY(calc(var(--sq) / 2)) rotateX(90deg); }
+  .th-phone {
+    padding: calc(var(--w) * 0.035);
+    border-radius: calc(var(--w) * 0.14);
+    background: var(--ink);
+  }
 
-  .th-word {
-    position: relative;
-    font-family: var(--font-display);
-    font-weight: 750;
-    font-stretch: 80%;
-    font-size: clamp(5rem, 11vw, 11rem);
-    letter-spacing: -0.04em;
+  .th-phone img {
+    border-radius: calc(var(--w) * 0.105);
+  }
+
+  .th-page {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    background:
+      repeating-linear-gradient(to bottom, transparent 0 1.1rem, color-mix(in srgb, var(--ink) 14%, transparent) 1.1rem calc(1.1rem + 1px)),
+      var(--tone);
+    box-shadow: var(--shadow-print);
+    color: var(--ink);
+  }
+
+  .th-page .hand {
+    font-size: calc(var(--w) * 0.24);
     line-height: 1;
-    color: inherit;
-    white-space: nowrap;
   }
 
-  .th-word--blue {
-    color: var(--coral);
-  }
-
-  .th-wall--2 .th-word--blue {
-    color: var(--butter);
-  }
-
-  .th-end {
+  /* The window, on the tunnel's open end */
+  .th-window {
     position: absolute;
-    left: 50%;
-    top: 50%;
     width: var(--sq);
     height: var(--sq);
     margin: calc(var(--sq) / -2) 0 0 calc(var(--sq) / -2);
-    display: grid;
-    place-items: center;
-    transform: translateZ(calc(var(--depth) / -2));
-    background: var(--paper);
+    transform: translateZ(calc(var(--away) * -1px));
+    transform-style: preserve-3d;
   }
 
-  .th-end :global(.th-end-spark) {
-    width: 9%;
-    color: var(--cobalt);
+  .th-window::before {
+    content: '';
+    position: absolute;
+    inset: -3.4vmax;
+    border: 3.6vmax solid var(--cobalt);
+    outline: 0.7vmax solid var(--print);
+    outline-offset: -1.6vmax;
   }
 
   .th-flap {
@@ -299,32 +344,127 @@ const title = 'Selected work'.split('');
     bottom: 0;
     width: 50%;
     background:
-      repeating-linear-gradient(to bottom, transparent 0 1.6rem, color-mix(in srgb, var(--ink) 14%, transparent) 1.6rem calc(1.6rem + 1px)),
-      var(--coral);
-    backface-visibility: hidden;
+      linear-gradient(var(--coral), var(--coral)) 50% 50% / 100% 2vmax no-repeat,
+      repeating-linear-gradient(to bottom, transparent 0 3.6vmax, color-mix(in srgb, var(--ink) 22%, transparent) 3.6vmax calc(3.6vmax + 3px)),
+      color-mix(in srgb, var(--coral) 82%, var(--butter));
+    border: 2vmax solid var(--coral);
   }
 
   .th-flap--l {
     left: 0;
     transform-origin: 0 50%;
-    transform: rotateY(-72deg);
-    border-right: 1px solid var(--rule);
+    transform: rotateY(-62deg);
   }
 
   .th-flap--r {
     right: 0;
     transform-origin: 100% 50%;
-    transform: rotateY(72deg);
-    border-left: 1px solid var(--rule);
+    transform: rotateY(62deg);
   }
 
-  .th-note {
-    display: none;
+  .th-sill {
+    position: absolute;
+    left: -7vmax;
+    right: -7vmax;
+    top: calc(100% + 1.4vmax);
+    height: 4.4vmax;
+    background: var(--print);
+    box-shadow: 0 1.2vmax 0 var(--butter);
   }
 
-  .th-note-draft {
-    color: var(--ink-soft);
-    font-size: 0.8em;
+  .th-plant {
+    position: absolute;
+    right: -2vmax;
+    bottom: -1.6vmax;
+    width: 15vmax;
+    color: var(--sage);
+    transform: translateZ(2px);
+  }
+
+  .th-plant :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+    stroke-width: 3.4;
+  }
+
+  /* The tunnel */
+  .th-tunnel {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    transform-style: preserve-3d;
+  }
+
+  .th-wall {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: calc(var(--sq) + 1px);
+    height: var(--depth);
+    margin: calc(var(--depth) / -2) 0 0 calc(var(--sq) / -2);
+    background: var(--wall);
+    color: var(--word);
+    transform:
+      translateZ(calc(var(--away) * -1px - var(--depth) / 2))
+      rotateZ(calc(var(--q) * 90deg))
+      translateY(calc(var(--sq) / 2))
+      rotateX(90deg);
+  }
+
+  .th-wall svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* The word fills the wall from side to side and runs its whole length */
+  .th-wall text {
+    font-family: var(--font-display);
+    font-size: 122px;
+    font-weight: 800;
+    font-stretch: 75%;
+    fill: currentColor;
+  }
+
+  /* Light from the far end */
+  .th-wall::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, var(--paper), transparent 20%);
+  }
+
+  .th-wall--0 { --q: 0; --wall: var(--butter); --word: var(--coral); }
+  .th-wall--1 { --q: 1; --wall: var(--rose); --word: var(--cobalt); }
+  .th-wall--2 { --q: 2; --wall: var(--cobalt); --word: var(--butter); }
+  .th-wall--3 { --q: 3; --wall: var(--mint); --word: var(--ink); }
+
+  .th-end {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--sq);
+    height: var(--sq);
+    margin: calc(var(--sq) / -2) 0 0 calc(var(--sq) / -2);
+    display: grid;
+    place-items: center;
+    background: var(--paper);
+    transform: translateZ(calc(var(--away) * -1px - var(--depth) + 1px));
+  }
+
+  /* The star from the monogram, at the end of the tunnel */
+  .th-end > div {
+    width: 46%;
+    color: var(--cobalt);
+  }
+
+  .th-end :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
   }
 
   .th-title {
@@ -352,47 +492,16 @@ const title = 'Selected work'.split('');
     width: 0.28em;
   }
 
-  /* Still version (no script, or reduced motion): a composed illustration, not a pinned stage */
+  /* Still version (no script, or reduced motion): just the title, straight into the projects */
+  .threshold:not(.is-live) .th-sky,
+  .threshold:not(.is-live) .th-scene,
+  .threshold:not(.is-live) .th-skip {
+    display: none;
+  }
+
   .threshold:not(.is-live) .th-stage {
     height: auto;
     padding-top: var(--space-6);
-  }
-
-  /* Live version */
-  .threshold.is-live .th-page {
-    display: grid;
-  }
-
-  .threshold.is-live .th-window {
-    position: absolute;
-    inset: var(--frame-inset);
-    width: auto;
-    aspect-ratio: auto;
-    margin: 0;
-    border-width: 6px;
-  }
-
-  .threshold.is-live .th-flap--l,
-  .threshold.is-live .th-flap--r {
-    transform: none;
-  }
-
-  .threshold.is-live .th-tunnel {
-    transform: none;
-  }
-
-  .threshold.is-live .th-note {
-    display: block;
-    position: absolute;
-    left: calc(var(--gutter) + var(--frame-inset) + var(--space-2));
-    top: calc(var(--frame-inset) + 8.5rem);
-    z-index: 2;
-    margin: 0;
-    padding: var(--space-1) var(--space-2);
-    background: var(--paper);
-    transform: rotate(-3deg);
-    font-size: 1.7rem;
-    opacity: 0;
   }
 
   .threshold.is-live .th-title {
@@ -404,22 +513,24 @@ const title = 'Selected work'.split('');
     z-index: 2;
   }
 
-  .threshold.is-live .th-title .tl {
-    text-shadow: 0 0 0.4em var(--butter), 0 0 0.15em var(--butter);
-  }
-
   @media (max-width: 760px) {
     .threshold {
-      --sq: 150vmax;
-      --depth: 2600px;
+      --sq: 78vmax;
+      --depth: 2500px;
     }
 
-    .th-page:nth-child(n + 5) {
-      display: none !important;
+    .threshold.is-live .th-title {
+      bottom: calc(var(--frame-inset) + var(--space-4) + 3.5rem); /* above the skip link */
     }
 
-    .th-window {
-      width: 100%;
+    .th-item {
+      --x: var(--mx) !important;
+      --y: var(--my) !important;
+      --w: var(--mw) !important;
+    }
+
+    .th-item--far {
+      display: none;
     }
   }
 </style>

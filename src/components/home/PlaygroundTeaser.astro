@@ -13,9 +13,12 @@ import { playgroundTeaser } from '../../lib/site';
       <ol class="pg-list">
         {playgroundTeaser.map((p, i) => (
           <li>
-            <a class="pg-item" href={p.href ?? '/work#playground'} {...(p.href ? { target: '_blank', rel: 'noopener' } : {})} data-pg-item={i} aria-describedby={`pg-line-${i}`}>
+            <a class="pg-item" href={p.href} target="_blank" rel="noopener" data-pg-item={i} aria-describedby={`pg-line-${i}`}>
               <span class="pg-num">{String(i + 1).padStart(2, '0')}</span>
-              <span class="pg-name">{p.title}</span>
+              <span>
+                <span class="pg-name">{p.title}</span>
+                <span class="pg-be">See it on Behance<span class="visually-hidden">, opens in a new tab</span></span>
+              </span>
             </a>
           </li>
         ))}
@@ -26,11 +29,7 @@ import { playgroundTeaser } from '../../lib/site';
     <div class="pg-page pg-right" aria-live="polite">
       {playgroundTeaser.map((p, i) => (
         <div class:list={['pg-sheet', { 'is-on': i === 0 }]} data-pg-sheet={i}>
-          {p.img ? (
-            <img class="pg-sheet-img" src={p.img} alt={p.alt} loading="lazy" decoding="async" />
-          ) : (
-            <p class="pg-sheet-title" aria-hidden="true">{p.title}</p>
-          )}
+          <img class:list={['pg-sheet-img', { 'pg-sheet-img--cut': p.cutout }]} src={p.img} alt={p.alt} loading="lazy" decoding="async" />
           <p class="pg-sheet-line" id={`pg-line-${i}`}>{p.line}</p>
         </div>
       ))}
@@ -38,7 +37,7 @@ import { playgroundTeaser } from '../../lib/site';
     </div>
   </div>
 
-  <a class="pg-link" href="/work#playground">Open the playground</a>
+  <a class="pg-link tap" href="/work#playground">Open the playground</a>
   <Sticker name="magnifier" width="clamp(4.5rem, 7vw, 6.5rem)" rotate={14} class="pg-sticker" />
 </div>
 </section>
@@ -81,7 +80,7 @@ import { playgroundTeaser } from '../../lib/site';
 
   .pg-sheet-img {
     width: 100%;
-    max-height: clamp(14rem, 22vw, 19rem);
+    max-height: clamp(14rem, 22vw, 19.5rem);
     object-fit: contain;
     object-position: left top;
     border-radius: 4px;
@@ -89,6 +88,22 @@ import { playgroundTeaser } from '../../lib/site';
     justify-self: start;
     width: auto;
     max-width: 100%;
+  }
+
+  .pg-sheet-img--cut {
+    border-radius: 0;
+    box-shadow: none;
+    filter: drop-shadow(0 0.5rem 0.6rem color-mix(in srgb, var(--ink) 28%, transparent));
+  }
+
+  .pg-be {
+    display: block;
+    width: fit-content;
+    margin-top: 0.15rem;
+    font-size: var(--step-small);
+    font-weight: 700;
+    text-decoration: underline 2px;
+    text-underline-offset: 0.25em;
   }
 
   .pg-title {
@@ -200,18 +215,6 @@ import { playgroundTeaser } from '../../lib/site';
   .pg-sheet.is-on {
     opacity: 1;
     transform: none;
-  }
-
-  .pg-sheet-title {
-    font-family: var(--font-display);
-    font-size: clamp(2.5rem, 5.5vw, 5rem);
-    font-weight: 780;
-    font-stretch: 80%;
-    letter-spacing: -0.04em;
-    line-height: 0.95;
-    color: var(--ink);
-    overflow-wrap: break-word;
-    min-width: 0;
   }
 
   .pg-sheet-line {

@@ -38,12 +38,12 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
   const current = links.find((a) => a.getAttribute('aria-current') === 'page');
   const place = (a?: HTMLAnchorElement) => {
     if (!list || !ink) return;
+    links.forEach((x) => x.classList.toggle('is-inked', x === a)); // before the early return, or the last item keeps its light text
     if (!a) { ink.style.opacity = '0'; list.removeAttribute('data-hover'); return; }
     const ir = ink.getBoundingClientRect(), ar = a.getBoundingClientRect();
     const t = ar.top - ir.top, r = ir.right - ar.right, b = ir.bottom - ar.bottom, l = ar.left - ir.left;
     ink.style.clipPath = `inset(${t}px ${r}px ${b}px ${l}px round 99px)`;
     ink.style.opacity = '1';
-    links.forEach((x) => x.classList.toggle('is-inked', x === a));
   };
   if (list && ink && matchMedia('(min-width: 641px)').matches) {
     list.classList.add('has-ink');
@@ -92,8 +92,11 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
 
   .nav-home {
     display: inline-flex;
-    padding: 0.35rem;
-    margin-left: -0.35rem;
+    padding: 0.3rem 0.6rem;
+    margin-left: -0.6rem;
+    background: var(--paper); /* keeps the mark clear of whatever scrolls under it */
+    border: 1px solid var(--rule);
+    border-radius: 99px;
     color: var(--ink);
     transition: transform var(--dur-fast) var(--ease-calm), var(--press-t);
   }
@@ -181,6 +184,10 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
 
   /* Phones: with scripting, a full-screen sheet behind a Menu button; without it, the pill wraps in place */
   @media (max-width: 640px) {
+    .nav-home {
+      margin-left: -0.2rem; /* stays inside the page frame */
+    }
+
     .nav-ink {
       display: none;
     }
@@ -197,6 +204,8 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
       border: 1px solid var(--ink);
       border-radius: 99px;
       padding: var(--space-1) var(--space-2);
+      min-height: 44px;
+      align-items: center;
       cursor: pointer;
       position: relative;
       z-index: 2;

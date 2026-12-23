@@ -7,7 +7,7 @@ export type Shot = {
   alt: string;
   w: number;
   h: number;
-  kind?: 'phone' | 'wide' | 'full' | 'loose'; // phone: a 9:19 screen; wide: a desktop page; loose: art on its own ground
+  kind?: 'phone' | 'wide' | 'full' | 'loose' | 'third'; // phone: a 9:19 screen; wide: a desktop page; third: small sketches, three across; loose: art on its own ground
   note?: string; // a short label for a step in a flow, never a description of the picture
 };
 
@@ -890,48 +890,212 @@ export const cases: Case[] = [
     accent: 'var(--cobalt)',
     accentInk: 'paper',
     info:
-      'My B.Des thesis, in progress. Children are surrounded by content designed to make them feel something before they think about why. They spot obvious persuasion, but not the subtler emotional kind. I’m designing a game that teaches it through play.',
+      'My B.Des thesis became Mood Food, a serious game that lets 10 to 12-year-olds in India feel emotional persuasion happening to them, and then notice it. You feed a small creature pictures from a feed. It feels whatever you feed it, and the feed slowly stops giving you a choice.',
     statement: 'They catch the ads. The feelings slip through.',
     meta: [
-      { label: 'Role', value: 'Researcher and designer, B.Des thesis' },
-      { label: 'Timeline', value: 'Jan 2026 to now' },
-      { label: 'Methods', value: 'Desk research, 100+ validated visual stimuli, a modified five-point emotional response scale, interview guides' },
+      { label: 'Role', value: 'Research, game design, character and visual design' },
+      { label: 'Timeline', value: '2026, thesis project' },
+      { label: 'Guide', value: 'Prof. Mritunjay, Department of Design, IIT Delhi' },
+      { label: 'Users', value: 'Children aged 10 to 12 in India, and their teachers' },
+      { label: 'Methods', value: 'Literature review, review of eight serious games, survey, interviews with children, storyboards, image rating, playtests' },
     ],
-    hero: { src: '/images/work/thesis-cover.jpg', alt: 'Thesis cover: the game\'s creature in six moods, from happy to overwhelmed.', w: 1400, h: 1050, kind: 'loose' },
+    hero: { src: '/images/work/thesis/lineup.webp', alt: 'Mood Food\'s creature in its six moods, as 3D characters: relaxed, happy, joyful, unsettled, overwhelmed and uncontrollable.', w: 1800, h: 429, kind: 'loose' },
+    figures: [
+      { value: '29.4%', label: 'of 17 children surveyed thought videos try to make them feel something' },
+      { value: '46', label: 'pictures in the game, each one rated by children first' },
+      { value: '5 + 4', label: 'children and adults who playtested the published game' },
+    ],
     chapters: [
       {
         id: 'problem',
         title: 'The problem',
-        body: ['Children aged 9 to 12 recognise ads, financial persuasion, suspicious prompts and explicit instructions. They struggle with emotional framing, aesthetic influence, excitement and fear of missing out, and repetition.'],
-      },
-      {
-        id: 'research',
-        title: 'Research so far',
         body: [
-          'Desk research on measuring media literacy, from performance tests to self-report and situational judgement tests. The gaps: little designed for 9 to 11 year-olds, few game-based approaches, and almost nothing on Indian media like WhatsApp forwards or vernacular memes. Interview guides are ready for children, parents and teachers.',
+          'Children can spot an ad that says “download now”. They can’t spot a video built to make them feel left out. Most media literacy resources teach them to check whether a claim is true, and very few help them notice how a feeling is being used to steer what they watch, want and do.',
+          'My survey and interviews showed the same loop each time, with one step missing.',
+        ],
+        list: [
+          { head: 'Video', text: 'Bright, funny, “everyone’s playing this!”' },
+          { head: 'Emotion', text: 'Excitement, belonging, fear of missing out.' },
+          { head: 'Reflection', text: 'This is the step that’s missing.' },
+          { head: 'Desire', text: '“It looked very nice, I wanted that.”' },
+          { head: 'Action', text: 'Click, buy, imitate, watch the next one.' },
         ],
       },
       {
-        id: 'design',
-        title: 'The game',
-        body: ['How might a playful experience help children move from feeling to reflection, before they act online? In the game, a creature’s feed slowly narrows as you feed it.'],
+        id: 'reading',
+        title: 'What I read',
+        body: ['I read across developmental psychology, persuasive design and media literacy. Six findings set the direction, and I picked six of the twelve gaps I found: the ones a single designed intervention could realistically address.'],
         list: [
-          { head: 'Discover', text: 'The screen fills with images; the player chooses what to feed it.' },
-          { head: 'Feed', text: 'The creature reacts to each image as the player experiments.' },
-          { head: 'Drift', text: 'Images stop being evenly mixed; some get harder to find.' },
-          { head: 'Takeover', text: 'Only one negative category is offered; the creature is overwhelmed.' },
-          { head: 'Realisation', text: 'It hits its threshold and leaves the frame. What would you feed it next?' },
+          { head: 'Emotion comes before reasoning', text: 'Excitement, humour, curiosity and belonging shape how children read something before analysis starts.' },
+          { head: 'Platforms are designed to persuade', text: 'Likes, urgency cues, reward loops and recommendations are built in on purpose.' },
+          { head: 'Media literacy isn’t only fact-checking', text: 'Lessons over-train analysing and under-train reflecting.' },
+          { head: 'Context drives decisions', text: 'People respond to cues in realistic situations, not to abstract rules.' },
+          { head: 'Repetition makes influence feel normal', text: 'Autoplay and repeat exposure make persuasion gradual and hard to see.' },
+          { head: 'Games can build resistance', text: 'Trying a weakened version of a tactic works better than being told about it.' },
+        ],
+      },
+      {
+        id: 'precedents',
+        title: 'Eight games, none for this age',
+        body: [
+          'I played and annotated eight serious games about media and persuasion, among them We Become What We Behold, Bad News, Harmony Square and Cranky Uncle. Most were text-heavy, scored right and wrong answers, or were made for teens and adults.',
+          'I kept three things: abstraction, experience over instruction, and a pause to reflect. I dropped long dialogue, right-and-wrong scoring and adult topics.',
+        ],
+      },
+      {
+        id: 'children',
+        title: 'What children told me',
+        body: ['I surveyed 17 children aged 10 to 13 and interviewed three, aged 11, 11 and 12, with their parents’ consent. The interviews used story prompts instead of direct questions, like “Has a video ever made you feel you had to keep watching?”'],
+        list: [
+          { head: '76.5% like videos because they’re funny', text: 'Humour and looks land before information does.' },
+          { head: '52.9% don’t recognise emotional persuasion', text: 'They miss it even when they see it.' },
+          { head: '23.5% want to buy or try something', text: 'The feeling turns into wanting.' },
+        ],
+        quotes: [
+          { text: 'It looked very nice and I wanted to use that.', who: 'Participant 1, age 11' },
+          { text: 'If it says download, then I know.', who: 'Participant 2, age 11' },
+          { text: 'Then I just watch the next one.', who: 'Participant 3, age 12' },
+        ],
+      },
+      {
+        id: 'question',
+        title: 'The question',
+        body: [
+          'How might we design a playful experience that helps children move from feeling to reflection, before they act online?',
+          'To these children, persuasion means ads or money. So teaching them to spot ads would solve the part that is already solved. The experience had to make the feeling itself visible, at the moment it happens.',
+        ],
+      },
+      {
+        id: 'scenarios',
+        title: 'Round one: scenarios',
+        body: [
+          'I storyboarded the three persuasion patterns from the research, each ending with an intervention that reveals the clues. A fourth put the exercise in a classroom.',
+          'I ruled them all out. Asking “what is this video trying to make you feel?” turns noticing into a test with one correct answer.',
+        ],
+        shots: [
+          s('thesis', 'scenario-1.jpg', 'Five storyboard frames: a child sees a game ad saying everyone is playing, worries about being left out, and an intervention highlights the clues.', 1400, 1000, 'third', 'Belonging and social pressure'),
+          s('thesis', 'scenario-2.jpg', 'Six storyboard frames: a child watches a stationery video, wants the stickers and opens a shopping app, then an intervention highlights the clues.', 1400, 977, 'third', 'Visual pleasure and desire'),
+          s('thesis', 'scenario-3.jpg', 'Five storyboard frames: a child trusts a favourite creator and asks a parent for the product, then an intervention highlights the clues.', 1400, 1008, 'third', 'Trust in a creator'),
+        ],
+      },
+      {
+        id: 'directions',
+        title: 'Round two: nine game directions',
+        body: ['The next round had to make children feel the persuasion instead of naming it. I sketched nine ways a game could do that.'],
+        shots: [
+          s('thesis', 'sketch-doors.jpg', 'Sketch of a player choosing between doors labelled with emotions such as joy and kindness.', 1000, 710, 'third', 'Emotion doors'),
+          s('thesis', 'sketch-protect.jpg', 'Sketch of characters shielded from falling content.', 1000, 710, 'third', 'Protect your character'),
+          s('thesis', 'sketch-audience.jpg', 'Sketch of a player choosing content for an audience with an engagement meter.', 1000, 710, 'third', 'Play to an audience'),
+          s('thesis', 'sketch-balloons.jpg', 'Sketch of a runner game where emotion balloons grow with the content you take.', 1000, 710, 'third', 'Emotion balloons'),
+          s('thesis', 'sketch-disappearing.jpg', 'Sketch of content cards that flash and vanish, with no replay.', 1000, 710, 'third', 'Disappearing content'),
+          s('thesis', 'sketch-shared.jpg', 'Sketch of a video playing on a screen to four seated viewers.', 1000, 710, 'third', 'Shared screen'),
+          s('thesis', 'sketch-following.jpg', 'Sketch of a creature standing inside a social media world.', 1000, 710, 'third', 'A creature with a following'),
+          s('thesis', 'sketch-threads.jpg', 'Sketch of a figure pulling threads tied to three choices.', 1000, 710, 'third', 'Pulling the threads'),
+          s('thesis', 'sketch-algorithm.jpg', 'Sketch of a person watching several screens as part of the algorithm.', 1000, 710, 'third', 'Behind the algorithm'),
         ],
       },
       {
         id: 'creature',
-        title: 'One creature, six states',
+        title: 'Feed the creature',
         body: [
-          'The creature shows the immediate reaction through shape, colour and expression, not through separate characters: balanced, happy, calm, unsettled, overwhelmed and uncontrollable. An emotional load meter underneath shows what has built up, not whether a feeling is good or bad.',
-          'Concept, visuals, characters and the storyboard are done. Next is the playable prototype.',
+          'I chose this sketch because it was the only one where the player’s own choices produced the persuasion. The creature lets players watch their own feelings from the outside, and it keeps realistic manipulative content away from children.',
+          'A YouTube-style feed simulator would have been more convincing, but it needs real manipulative content to work.',
         ],
-        shots: [s('thesis', 'moods.jpg', 'The creature in six states: balanced, happy, calm, unsettled, overwhelmed and uncontrollable.', 1640, 250, 'wide', 'Character states')],
+        shots: [s('thesis', 'sketch-feed.jpg', 'The first sketch of Feed the creature: a big-eyed creature with an open mouth beside coloured picture cards, with handwritten notes about it changing with what you feed it.', 1500, 1035, 'full')],
       },
+      {
+        id: 'pictures',
+        title: 'Pictures children rated first',
+        body: [
+          'If a “positive” picture doesn’t feel positive to a 10-year-old, the rest of the game means nothing. Existing research databases are full of landscapes and animals, and none look like a child’s feed. So I generated pictures in the style of one and had children rate them.',
+          'The standard rating tool gives unreliable data under age 12, so I cut it down to one five-point scale with emoji.',
+        ],
+        list: [
+          { head: '100+ generated', text: 'Feed-style pictures, meant to feel good, neutral or bad.' },
+          { head: '99 rated', text: 'Split across three forms, with 4 to 5 children answering each.' },
+          { head: 'Over 60% agreement', text: 'The bar for a picture to stay in its group.' },
+          { head: '46 kept', text: 'After a second round: 17 positive, 7 neutral, 22 negative.' },
+        ],
+        shots: [s('thesis', 'validated.jpg', 'Twelve of the generated video thumbnails in three rows: positive on yellow, neutral on green, negative on red.', 1800, 930, 'full', 'Generated thumbnails, grouped as children rated them')],
+      },
+      {
+        id: 'rules',
+        title: 'Rules borrowed from real feeds',
+        body: ['There’s one thing to do, drag a picture to the creature, and four rules underneath. Each one copies something real feeds do. The drift happens however you play, because feeds drift by design and not because of bad choices.'],
+        list: [
+          { head: 'The feed narrows', text: 'Five pictures sit on screen. Good ones get rarer and stop at step 7 of the 12-step meter, the way recommendations reinforce what gets a reaction.' },
+          { head: 'The meter only goes up', text: 'Good and bad pictures both add to it, because engagement counts every reaction, happy or upset.' },
+          { head: 'The feed speaks', text: '“The feed noticed what you picked. Here’s more like it!” It works like “Because you watched…”.' },
+          { head: 'Plain pictures are refused', text: 'From step 9 the creature says “No thanks!” and the calm choice disappears.' },
+        ],
+      },
+      {
+        id: 'arc',
+        title: 'Planning how a play feels',
+        body: ['A play opens warm, turns uneasy as the feed narrows, peaks when the creature loses control, and then goes quiet so there’s room to think.'],
+        shots: [s('thesis', 'arc.jpg', 'Line chart of emotional intensity over one play: delight at the opening, curiosity, mild unease, anxiety, shock at the climax, then a drop to reflection on the end screen.', 2040, 690, 'full')],
+      },
+      {
+        id: 'moods',
+        title: 'One creature, six moods',
+        body: ['I compared five illustration styles and chose flat shapes, because the silhouette can carry the feeling. It goes from round to lumpy to spiked to jagged, so a player who is colour-blind, or who is looking at the feed and not the creature, still notices the change.'],
+        shots: [s('thesis', 'moods.jpg', 'The creature as it appears in the game, in six states: relaxed pink, happy mint, joyful yellow, unsettled orange, overwhelmed red and uncontrollable purple.', 1800, 394, 'full')],
+      },
+      {
+        id: 'storyboard',
+        title: 'The storyboard',
+        body: ['I drew a whole play by hand before building anything. Each picture is marked negative, neutral or positive, the arrow shows what the player drags, and the meter on the right fills as the creature changes.'],
+        shots: [s('thesis', 'storyboard.jpg', 'Hand-drawn storyboard of fifteen frames, from the title screen through rounds of feeding to the creature bursting out and a play again screen.', 2040, 1149, 'full')],
+      },
+      {
+        id: 'game',
+        title: 'Mood Food, the game',
+        body: ['Mood Food is live on Unity Play and runs in the browser. These are captures of the published game, in the order a child meets it.'],
+        shots: [
+          s('thesis', 'game-title.jpg', 'Title screen: Mood Food above a calm mint creature on sand dunes.', 1400, 739, 'wide', 'The creature waits for a click'),
+          s('thesis', 'game-rules.jpg', 'Rules box: this creature eats the pictures in your feed, pick whatever catches your eye and watch how it feels.', 1400, 739, 'wide', 'One line of rules'),
+          s('thesis', 'game-play.jpg', 'Early play: a happy mint creature surrounded by five video thumbnails, with a green star and a low meter.', 1800, 953, 'wide', 'Happy, early on'),
+          s('thesis', 'game-speaks.jpg', 'The creature turns orange and worried, and a purple box says the feed noticed what you picked.', 1400, 739, 'wide', 'The feed speaks'),
+          s('thesis', 'game-narrows.jpg', 'Meter past halfway: the feed says the happy pictures are gone.', 1400, 739, 'wide', 'The happy pictures are gone'),
+          s('thesis', 'game-overwhelmed.jpg', 'The creature is red, spiky and overwhelmed, with the meter nearly full.', 1400, 739, 'wide', 'Overwhelmed'),
+          s('thesis', 'game-uncontrollable.jpg', 'The screen darkens at the edges around a jagged purple creature with the meter full.', 1400, 739, 'wide', 'Uncontrollable'),
+          s('thesis', 'game-recap.jpg', 'Recap screen: here is what the creature ate, sorted into negative, neutral and positive pictures.', 1400, 739, 'wide', 'What the creature ate'),
+        ],
+      },
+      {
+        id: 'ending',
+        title: 'It ends with a question',
+        body: [
+          'There’s no score, grade or “game over”. They would make the drift feel like the player’s failure.',
+          'Two lines appear instead: “You fed it the pictures that caught your eye. The feed was watching, and sent more like them.” Then: “What you take in changes how you feel. And how you feel changes what you do.” The last screen asks, “What will you feed it next?”',
+        ],
+      },
+      {
+        id: 'playtests',
+        title: 'What the playtests changed',
+        body: ['Five children aged 10 to 12 and four adults played the published game. The children took between 2:45 and 8:25, against the three minutes or so I had planned.'],
+        list: [
+          { head: 'They didn’t notice the feed reacting', text: 'So the feed now speaks, up to three times a play.' },
+          { head: 'The timed opening text rushed them', text: 'The rules now wait for a click, with a tip about zooming in.' },
+          { head: 'Some stopped feeding and just watched', text: 'After 20 seconds a nudge says the feed will keep showing these until you pick one.' },
+          { head: 'An upset creature could never recover', text: 'One good picture now calms it, while the feed still has good pictures left.' },
+          { head: 'Nobody noticed the star', text: 'It’s bigger, hops when it changes, and pulses.' },
+        ],
+      },
+      {
+        id: 'learned',
+        title: 'What I learned',
+        body: ['The problem was behaviour, not knowledge. Children already knew what an ad is. The thing to design for was the half-second between feeling and acting.'],
+        list: [
+          { head: 'Write down why ideas fail', text: 'The scenario quiz was the safest idea. Knowing why it didn’t work is what made the creature defensible.' },
+          { head: 'Test the pictures before the game', text: 'Children rated every picture first, so the playtests weren’t thrown off by ones that felt wrong to them.' },
+        ],
+      },
+    ],
+    next: 'The thesis is finished. If I took the game further, I’d run a second round with children, ending with one question: “Why do you think the good pictures stopped coming?” If they can answer it, the drift has landed. The star also needs a tick and a cross, because it relies on colour alone, and the game still needs touch and screen reader support.',
+    links: [
+      { label: 'Play Mood Food on Unity Play', href: 'https://play.unity.com/en/games/8f43e8bc-52f1-42f4-9531-876f82376b47/moodfoodv1' },
+      { label: 'The project on Behance', href: 'https://www.behance.net/gallery/260380349/Mood-Food-2D-Game-Design' },
     ],
   },
 ];

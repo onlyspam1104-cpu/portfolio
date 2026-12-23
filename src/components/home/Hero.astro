@@ -10,8 +10,8 @@ import { contact } from '../../lib/site';
          stays for screen readers and measuring, and shows when WebGL or scripts are off. -->
     <h1 id="hero-h" class="cx-name" data-cx-word>
       <span class="cx-line" data-cx-line>Urja</span>
-      <span class="cx-line" data-cx-line>Morendha</span>
       <span class="cx-star" aria-hidden="true" data-cx-star></span>
+      <span class="cx-line" data-cx-line>Morendha</span>
     </h1>
     <div class="cx-row">
       <p class="cx-role">Product designer and researcher</p>
@@ -252,8 +252,8 @@ void main() {
       return mul(mul(Ry, Rx), Rz); // object -> world, row-major
     };
 
-    // The star sits where the stylesheet puts [data-cx-star]: in the gap after "Urja",
-    // or under the name on a phone.
+    // The star sits where the stylesheet puts [data-cx-star]: between the two names,
+    // in a line on wide screens and stacked on upright ones.
     const place = () => {
       const cr = canvas.getBoundingClientRect();
       const sr = star.getBoundingClientRect();
@@ -421,43 +421,43 @@ void main() {
     container-type: inline-size; /* the name is sized by this column, which is capped on wide screens */
     position: relative;
     z-index: 2;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: var(--space-4);
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: var(--space-3);
     height: 100%;
-    padding-top: clamp(6rem, 13dvh, 8rem);
+    padding-top: clamp(5rem, 11dvh, 7rem);
     padding-bottom: clamp(2.5rem, 6dvh, 4rem);
   }
 
-  /* The name, once: "Morendha" runs the width of the page and sets the size,
-     unless the window is short. */
+  /* One line across the middle, with the crystal set between the two names
+     like a stone, close enough to bend the letters beside it. */
   .cx-name {
     --name: var(--butter);
-    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
     margin: 0;
     font-family: var(--font-display);
-    --fit: 23.2cqw; /* "Morendha" is about 4.3em wide */
-    font-size: min(var(--fit), calc((100dvh - 21rem) / 1.72));
+    font-size: clamp(2.75rem, 7.4cqw, 7rem);
     font-weight: 800;
     letter-spacing: -0.035em;
-    line-height: 0.86;
+    line-height: 1;
     color: var(--name);
-    margin-left: -0.05em; /* side bearing, so the U lines up with the text below */
   }
 
   .cx-line {
     display: block;
-    width: fit-content;
+    flex: none;
     white-space: nowrap;
   }
 
   .cx-star {
-    position: absolute;
-    left: 3.02em; /* past the d and h, so its tip lands over the low "a" */
-    top: -0.2em;
-    width: 1.42em;
+    position: relative;
+    flex: none;
+    width: min(44cqw, 70dvh);
     aspect-ratio: 1;
+    margin-inline: -0.12em -0.62em; /* its left point reaches further, so the names keep every letter */
     pointer-events: none;
   }
 
@@ -468,34 +468,36 @@ void main() {
 
   .cx-row {
     display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 23rem) minmax(0, 1fr);
     column-gap: var(--gutter);
     align-items: end;
   }
 
+  .cx-side {
+    display: contents;
+  }
+
   .cx-role {
-    max-width: 14ch;
+    max-width: 15ch;
     margin: 0;
     font-family: var(--font-display);
-    font-size: clamp(1.75rem, 3vw, 2.75rem);
+    font-size: 1.25rem;
     font-weight: 700;
-    letter-spacing: -0.03em;
-    line-height: 1.05;
-    text-wrap: balance;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
   }
 
   .cx-lead {
-    margin-top: 0;
-    max-width: 40ch;
-    font-size: var(--step-3);
+    margin: 0;
+    font-size: 1.0625rem;
     line-height: 1.5;
   }
 
   .cx-actions {
     display: flex;
     flex-wrap: wrap;
+    justify-content: flex-end;
     gap: 0.75rem;
-    margin-top: var(--space-4);
   }
 
   .cx-btn {
@@ -542,47 +544,50 @@ void main() {
     outline-offset: 3px;
   }
 
-  /* Upright screens: the name is set by the width, so the crystal moves under it
-     and the hero ends after the buttons. */
+  /* Upright screens: the names step down the page around the crystal */
   @media (max-aspect-ratio: 4 / 5) {
-    .cx.cx { /* doubled to win over the phone min-height below */
-      height: auto;
-      min-height: 0;
+    .cx-name {
+      flex-direction: column;
+      font-size: clamp(3rem, 14cqw, 7rem);
     }
 
-    .cx-name {
-      font-size: var(--fit);
+    .cx-line:first-child {
+      align-self: flex-start;
+    }
+
+    .cx-line:last-child {
+      align-self: flex-end;
     }
 
     .cx-star {
-      position: relative;
-      display: block;
-      left: auto;
-      top: auto;
-      width: min(3.1em, 38dvh);
-      margin: -0.22em 0 -0.1em auto;
+      width: min(84cqw, 44dvh);
+      margin: -0.55em 0;
     }
   }
 
-  /* One column below tablet-landscape: the role, then the line and buttons */
-  @media (max-width: 900px) {
+  @media (max-width: 1000px) {
     .cx-row {
       grid-template-columns: minmax(0, 1fr);
-      row-gap: var(--space-3);
+      row-gap: var(--space-2);
     }
 
     .cx-role {
       max-width: none;
+    }
+
+    .cx-lead {
+      max-width: 40ch;
+    }
+
+    .cx-actions {
+      justify-content: flex-start;
+      margin-top: 0.5rem;
     }
   }
 
   @media (max-width: 760px) {
     .cx {
       min-height: 40rem;
-    }
-
-    .cx-lead {
-      font-size: 1.0625rem;
     }
 
     .cx-actions {
@@ -593,7 +598,6 @@ void main() {
     .cx-btn {
       padding: 0 0.75rem;
     }
-
   }
 
   @media (prefers-reduced-motion: reduce) {

@@ -196,6 +196,9 @@ p {
   left: 1.5rem;
   top: -4rem;
   z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   padding: var(--space-1) var(--space-2);
   background: var(--ink);
   color: var(--paper);
@@ -206,6 +209,23 @@ p {
 .skip-link:focus {
   top: 1.5rem;
   color: var(--paper);
+}
+
+/* Small standalone links: an unseen 44px touch area on phones and touch screens, no change to the look */
+@media (max-width: 640px), (pointer: coarse) {
+  .tap {
+    position: relative;
+  }
+
+  .tap::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
 }
 
 /* Placeholder marker: every temporary asset carries this so it can be found and replaced */

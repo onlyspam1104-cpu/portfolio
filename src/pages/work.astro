@@ -39,7 +39,7 @@ import { projects, playground, projectFilters } from '../lib/site';
                 {p.locked && (
                   <span class="wk-lock">
                     <svg width="13" height="15" viewBox="0 0 13 15" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="1" y="6.5" width="11" height="7.5" rx="1.5" /><path d="M3.5 6.5V4.5a3 3 0 0 1 6 0v2" /></svg>
-                    <span class="visually-hidden">Password protected</span>
+                    <span class="visually-hidden">Under NDA</span>
                   </span>
                 )}
               </span>
@@ -57,11 +57,12 @@ import { projects, playground, projectFilters } from '../lib/site';
       <p class="pl-lede">Type, posters, kits and studies made between the case studies.</p>
       <ul class="pl-grid">
         {playground.map((x) => (
-          <li class={`pl-item ${x.img ? '' : `pl-item--text band--${x.tone}`}`}>
+          <li class={`pl-item ${x.cutout ? 'pl-item--cut' : ''} ${x.img ? '' : `pl-item--text band--${x.tone}`}`}>
             {x.img && <img src={x.img} alt={x.alt} width={x.w} height={x.h} loading="lazy" decoding="async" />}
-            <p class="pl-title">{x.href ? <a href={x.href} rel="noopener">{x.title}</a> : x.title}</p>
+            <h3 class="pl-title">{x.title}</h3>
             <p class="pl-kind">{x.kind}</p>
             <p class="pl-line">{x.line}</p>
+            <a class="pl-link" href={x.href} target="_blank" rel="noopener">See it on Behance<span class="visually-hidden">: {x.title}, opens in a new tab</span></a>
           </li>
         ))}
       </ul>
@@ -349,8 +350,29 @@ import { projects, playground, projectFilters } from '../lib/site';
     letter-spacing: -0.02em;
   }
 
-  .pl-title a:hover {
+  .pl-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 700;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
+  }
+
+  .pl-link:hover {
     color: var(--cobalt);
+  }
+
+  /* A cut-out mockup stands on the band itself, with no card behind it */
+  .pl-item--cut {
+    background: none;
+    box-shadow: none;
+  }
+
+  .pl-item--cut img {
+    width: 82%;
+    margin-inline: auto;
+    filter: drop-shadow(0 0.6rem 0.7rem color-mix(in srgb, var(--ink) 28%, transparent));
   }
 
   .pl-kind {

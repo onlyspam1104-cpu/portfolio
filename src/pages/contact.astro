@@ -16,21 +16,14 @@ const walkthroughs = projects.filter((p) => p.locked).map((p) => p.title);
       <div>
         <dt>Email</dt>
         <dd>
-          <a href={`mailto:${contact.email}`}>{contact.email}</a>
-          <button class="copy" type="button" data-copy={contact.email}>Copy</button>
-        </dd>
-      </div>
-      <div>
-        <dt>Phone</dt>
-        <dd>
-          <a href={contact.phoneHref}>{contact.phone}</a>
-          <button class="copy" type="button" data-copy={contact.phone}>Copy</button>
+          <a class="tap" href={`mailto:${contact.email}`}>{contact.email}</a>
+          <button class="copy tap" type="button" data-copy={contact.email}>Copy</button>
         </dd>
       </div>
       {contact.links.map((l) => (
         <div>
           <dt>{l.label}</dt>
-          <dd><a href={l.href} target="_blank" rel="noopener">{l.href.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '')}</a></dd>
+          <dd><a href={l.href} target="_blank" rel="noopener">{l.href.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '').split('/').map((part, i) => <>{i > 0 && <>/<wbr /></>}{part}</>)}</a></dd>
         </div>
       ))}
     </dl>
@@ -207,6 +200,12 @@ const walkthroughs = projects.filter((p) => p.locked).map((p) => p.title);
     align-items: baseline;
     font-weight: 600;
     overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 640px) {
+    .contact-list > div {
+      grid-template-columns: 4.5rem minmax(0, 1fr);
+    }
   }
 
   .copy {

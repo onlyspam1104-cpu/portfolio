@@ -21,6 +21,8 @@ const meta = study?.meta ?? locked?.meta ?? [];
 const hero = study?.hero ?? (project.cover ? { ...project.cover, kind: 'loose' as const } : undefined);
 const accent = study?.accent ?? 'var(--ink)';
 const accentInk = study?.accentInk === 'ink' ? 'var(--ink)' : 'var(--paper)';
+const play = study?.links?.find((l) => l.href.includes('play.unity.com'));
+const behance = study?.links?.find((l) => l.href.includes('behance.net'));
 const pad = (n: number) => String(n + 1).padStart(2, '0');
 ---
 <BaseLayout title={project.title} description={info}>
@@ -34,11 +36,26 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
         {project.locked && <li class="cs-chip-lock">Under NDA</li>}
       </ul>
       <div class="cs-intro">
-        <p class="cs-info">{info}</p>
+        <div class="cs-lead">
+          <p class="cs-info">{info}</p>
+          {project.locked && (
+            <section class="cs-locked" aria-labelledby="locked-h">
+              <svg class="cs-locked-icon" viewBox="0 0 20 24" width="24" height="29" aria-hidden="true">
+                <rect x="2" y="10" width="16" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+                <path d="M6 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.8" />
+              </svg>
+              <h2 id="locked-h">This project is under NDA</h2>
+              <p>I’d be glad to take you through it in a one-on-one walkthrough.</p>
+              <a class="cs-btn press" href={`/contact?walkthrough=${encodeURIComponent(project.title)}`}>Request a walkthrough</a>
+            </section>
+          )}
+        </div>
         <dl class="cs-meta">
           {meta.map((m) => (
             <div><dt>{m.label}</dt><dd>{m.value}</dd></div>
           ))}
+          {play && <div><dt>Play it</dt><dd><a class="cs-be tap" href={play.href} target="_blank" rel="noopener">Open the game<span class="visually-hidden"> on Unity Play, opens in a new tab</span></a></dd></div>}
+          {behance && <div><dt>Behance</dt><dd><a class="cs-be tap" href={behance.href} target="_blank" rel="noopener">See the project<span class="visually-hidden"> on Behance, opens in a new tab</span></a></dd></div>}
         </dl>
       </div>
     </header>
@@ -53,19 +70,7 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
       </figure>
     )}
 
-    {project.locked ? (
-      <section class="cs-locked wrap" aria-labelledby="locked-h">
-        <div class="cs-locked-panel">
-          <svg class="cs-locked-icon" viewBox="0 0 20 24" width="28" height="34" aria-hidden="true">
-            <rect x="2" y="10" width="16" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8" />
-            <path d="M6 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.8" />
-          </svg>
-          <h2 id="locked-h">This project is under NDA</h2>
-          <p>I’d be glad to take you through it in a one-on-one walkthrough.</p>
-          <a class="cs-btn press" href={`/contact?walkthrough=${encodeURIComponent(project.title)}`}>Request a walkthrough</a>
-        </div>
-      </section>
-    ) : study && (
+    {study && (
       <>
         {study.figures && (
           <section class="cs-figures wrap" aria-label="Results">
@@ -86,6 +91,22 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
               ))}
             </ol>
           </nav>
+
+          {/* Phones and tablets: the same list in a sheet, behind a button that names where you are */}
+          <button class="cs-jump press" type="button" aria-haspopup="dialog" data-jump hidden>
+            Chapters <span class="cs-jump-n"><span data-jump-now>1</span> of {study.chapters.length}</span>
+          </button>
+          <dialog class="cs-sheet" aria-labelledby="sheet-h" data-sheet>
+            <div class="cs-sheet-top">
+              <h2 id="sheet-h">Chapters</h2>
+              <button class="cs-sheet-close press" type="button" data-sheet-close>Close</button>
+            </div>
+            <ol>
+              {study.chapters.map((c, n) => (
+                <li><a href={`#${c.id}`} data-sheet-link={c.id}><span>{pad(n)}</span>{c.title}</a></li>
+              ))}
+            </ol>
+          </dialog>
 
           <div class="cs-chapters">
             {study.chapters.map((c, n) => (
@@ -187,6 +208,36 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
     );
     document.querySelectorAll('[data-chapter]').forEach((s) => io.observe(s));
   }
+
+  // The chapters button shows only while the chapters themselves are on screen.
+  const jump = document.querySelector<HTMLButtonElement>('[data-jump]');
+  const sheet = document.querySelector<HTMLDialogElement>('[data-sheet]');
+  const body = document.querySelector<HTMLElement>('.cs-chapters');
+  if (jump && sheet && body) {
+    const now = jump.querySelector<HTMLElement>('[data-jump-now]')!;
+    const chapters = [...document.querySelectorAll<HTMLElement>('[data-chapter]')];
+    const sheetLinks = [...sheet.querySelectorAll<HTMLAnchorElement>('[data-sheet-link]')];
+    let queued = false;
+    const update = () => {
+      queued = false;
+      const r = body.getBoundingClientRect();
+      jump.hidden = !(r.top < innerHeight * 0.6 && r.bottom > innerHeight * 0.5);
+      const at = Math.max(0, chapters.findLastIndex((c) => c.getBoundingClientRect().top < innerHeight * 0.4));
+      now.textContent = String(at + 1);
+      sheetLinks.forEach((a, n) => (n === at ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    };
+    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
+    addEventListener('resize', update);
+    update();
+    jump.addEventListener('click', () => {
+      sheet.showModal();
+      sheet.querySelector<HTMLElement>('[aria-current]')?.focus();
+    });
+    sheet.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      if (t === sheet || t.closest('[data-sheet-close], [data-sheet-link]')) sheet.close();
+    });
+  }
 </script>
 
 <style>
@@ -250,6 +301,7 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
 
   .cs-meta {
     display: grid;
+    align-content: start;
     gap: var(--space-2);
     margin: 0;
   }
@@ -270,6 +322,12 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
 
   .cs-meta dd {
     margin: 0;
+  }
+
+  .cs-be {
+    font-weight: 700;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
   }
 
   .cs-statement {
@@ -380,6 +438,11 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
   .cs-index a[aria-current] span {
     color: var(--ink);
     box-shadow: inset 0 -0.4em 0 var(--project-accent);
+  }
+
+  .cs-jump,
+  .cs-sheet {
+    display: none;
   }
 
   .cs-chapters {
@@ -504,6 +567,11 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
     align-items: start;
   }
 
+  .cs-shots--third {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    align-items: start;
+  }
+
   .cs-shot {
     margin: 0;
   }
@@ -516,6 +584,7 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
   }
 
   .cs-shots--full .cs-shot-frame,
+  .cs-shots--third .cs-shot-frame,
   .cs-shots--wide .cs-shot-frame {
     border-radius: 10px;
   }
@@ -556,24 +625,28 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
   }
 
   .cs-locked {
-    margin-top: var(--space-5);
-  }
-
-  .cs-locked-panel {
     display: grid;
-    justify-items: start;
-    gap: var(--space-2);
-    max-width: 38rem;
-    padding: var(--space-4);
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.5rem 0.9rem;
+    align-items: center;
+    max-width: 34rem;
+    margin-top: var(--space-4);
+    padding: var(--space-3);
     border: 1px solid var(--ink);
     border-radius: 16px;
     background: var(--paper);
   }
 
-  .cs-locked-panel h2 {
+  .cs-locked h2 {
+    font-size: var(--step-3);
+    letter-spacing: -0.02em;
     text-wrap: balance;
-    font-size: var(--step-2);
-    letter-spacing: -0.03em;
+  }
+
+  .cs-locked p,
+  .cs-locked .cs-btn {
+    grid-column: 1 / -1;
+    justify-self: start;
   }
 
   .cs-btn {
@@ -654,6 +727,109 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
 
     .cs-index {
       display: none;
+    }
+
+    .cs-jump:not([hidden]) {
+      position: fixed;
+      z-index: 40;
+      left: calc(var(--frame-inset) + 1rem);
+      bottom: calc(var(--frame-inset) + 1rem);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-height: 3.25rem; /* level with the back-to-top button */
+      padding: 0 1.25rem;
+      border: 1px solid var(--ink);
+      border-radius: 999px;
+      background: var(--paper);
+      color: var(--ink);
+      font: 700 1rem var(--font-body);
+      cursor: pointer;
+    }
+
+    .cs-jump-n {
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-soft);
+    }
+
+    .cs-sheet[open] {
+      display: block;
+      width: 100%;
+      max-width: none;
+      max-height: 80dvh;
+      margin: auto 0 0;
+      padding: 0 var(--gutter) var(--space-4);
+      border: 0;
+      border-radius: 20px 20px 0 0;
+      background: var(--paper);
+      color: var(--ink);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .cs-sheet::backdrop {
+      background: color-mix(in srgb, var(--ink) 55%, transparent);
+    }
+
+    .cs-sheet-top {
+      position: sticky;
+      top: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-block: var(--space-2);
+      background: var(--paper);
+    }
+
+    .cs-sheet-top h2 {
+      font-size: var(--step-3);
+    }
+
+    .cs-sheet-close {
+      min-height: 44px;
+      padding: 0 1rem;
+      border: 1px solid var(--ink);
+      border-radius: 999px;
+      background: none;
+      color: var(--ink);
+      font: 600 0.9375rem var(--font-body);
+      cursor: pointer;
+    }
+
+    .cs-sheet ol {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .cs-sheet a {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      min-height: 48px;
+      border-bottom: 1px solid var(--rule);
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .cs-sheet a span {
+      font-size: var(--step-small);
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-soft);
+    }
+
+    .cs-sheet a[aria-current] {
+      font-weight: 700;
+    }
+
+    .cs-sheet a[aria-current] span {
+      color: var(--ink);
+      box-shadow: inset 0 -0.4em 0 var(--project-accent);
+    }
+
+    .cs-sheet a:focus-visible {
+      outline-offset: -3px;
     }
   }
 

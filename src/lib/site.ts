@@ -16,8 +16,6 @@ export const nav = [
 
 export const contact = {
   email: 'ukmorendha@gmail.com',
-  phone: '',
-  phoneHref: '',
   links: [
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/urja-morendha-10aa7a274/' },
     { label: 'Behance', href: 'https://www.behance.net/urjamorendha' },
@@ -67,11 +65,10 @@ export const projects: ProjectStub[] = [
 ];
 
 export const playground = [
-  { title: 'DviRekh', kind: 'Typeface, advanced typography', line: 'A contemporary Gujarati display typeface on a dual-line structure.', img: '/images/play/dvirekh-poster.jpg', w: 847, h: 1200, alt: 'DviRekh specimen poster: the typeface name above a grid of Gujarati consonants and vowels.', href: 'https://www.behance.net/gallery/249923561/DviRekh-A-Gujarati-Display-Typeface' },
-  { title: 'Cravings Delivered', kind: 'Data poster, A2', line: 'Four months of orders on two delivery platforms, across six food categories.', img: '/images/play/cravings-calendar.jpg', w: 1200, h: 995, alt: 'A calendar from the Cravings Delivered poster with illustrated foods on the days they were ordered.' },
-  { title: 'DviRekh, second specimen', kind: 'Poster', line: 'The same letters, set on a tilt with the Swar and Vyanajan sets split.', img: '/images/play/dvirekh-poster-2.jpg', w: 847, h: 1200, alt: 'Second DviRekh poster: the letters set diagonally with large grey outlines behind.', href: 'https://www.behance.net/gallery/249923561/DviRekh-A-Gujarati-Display-Typeface' },
-  { title: 'The Nurture Track', kind: 'Kit, SDG 2', line: 'Visual food cards and planners for pregnant women in displaced persons camps, made for low literacy.', tone: 'mint' },
-  { title: 'Gym, misplaced', kind: 'Behaviour study, team of four', line: '48 misplaced items logged, then 12+ interventions weighed with APEASE.', tone: 'coral' },
+  { title: 'Cravings Delivered', kind: 'Data poster, A2', line: 'Four months of orders on two delivery platforms, across six food categories.', img: '/images/play/cravings-poster.jpg', w: 957, h: 1354, alt: 'The full Cravings Delivered poster: a bamboo steamer opened into four tiers, one for each phase of the menstrual cycle, filled with illustrated burgers, noodles, cakes and coffees marked with how often each was ordered.', href: 'https://www.behance.net/gallery/255496715/A-Personal-Narrative-on-Data-Visualisation' },
+  { title: 'DviRekh', kind: 'Typeface, advanced typography', line: 'A contemporary Gujarati display typeface on a dual-line structure.', img: '/images/play/dvirekh-bag.webp', w: 677, h: 969, cutout: true, alt: 'A dark green tote bag with a lime handle and pink shapes, lettered in the dual-line DviRekh typeface.', href: 'https://www.behance.net/gallery/249923561/DviRekh-A-Gujarati-Display-Typeface' },
+  { title: 'The Nurture Track', kind: 'Kit, SDG 2', line: 'Visual food cards and planners for pregnant women in displaced persons camps, made for low literacy.', img: '/images/play/nurture-kit.webp', w: 1400, h: 931, cutout: true, alt: 'The Nurture Track cardboard box with food stickers laid out beside it: water, grains, eggs, milk, almonds, greens, fish and chicken, and a smiling face.', href: 'https://www.behance.net/gallery/224323243/Nurture-Track-A-Cultural-Probe-Kit' },
+  { title: 'Gym, misplaced', kind: 'Behaviour study, team of four', line: '48 misplaced items logged, then 12+ interventions weighed with APEASE.', tone: 'coral', href: 'https://www.behance.net/gallery/239533165/Behavior-Design' },
 ];
 
 // Homepage: the four featured case studies. Outcomes use only facts from the handoff.
@@ -155,13 +152,7 @@ export const beyond = [
 
 // Playground teaser: three smaller pieces, facts only.
 export const playgroundTeaser = [
-  { title: 'DviRekh', line: 'A contemporary Gujarati display typeface built on a dual-line structure, inspired by geometric Latin lettering.', href: 'https://www.behance.net/gallery/249923561/DviRekh-A-Gujarati-Display-Typeface', img: '/images/play/dvirekh-poster.jpg', alt: 'DviRekh specimen poster: the typeface name in dual-line Gujarati letters above a grid of consonants and vowels, with concentric grey arcs.' },
-  { title: 'Cravings Delivered', line: 'An A2 data poster from four months of orders on two delivery platforms, across six food categories.', img: '/images/play/cravings-calendar.jpg', alt: 'A month calendar from the Cravings Delivered poster, with illustrated burgers, coffees, sandwiches and pasta placed on the days they were ordered.' },
-  { title: 'The Nurture Track', line: 'A low-literacy nutrition kit of visual food cards and planners for pregnant women in displaced persons camps, under SDG 2.' },
-];
-
-// Words for the threshold tunnel. Drafted from Urja's own brief and intro; she has to approve them (open item).
-export const tunnelWords = [
-  'observant', 'researcher by instinct', 'analytical', 'empathetic', 'detail-oriented',
-  'chronic overthinker by choice', 'expressive', 'experimental', 'thoughtful', 'approachable', 'understated', 'designer by degree',
+  { title: 'Cravings Delivered', line: 'An A2 data poster from four months of orders on two delivery platforms, across six food categories.', href: 'https://www.behance.net/gallery/255496715/A-Personal-Narrative-on-Data-Visualisation', img: '/images/play/cravings-poster.jpg', alt: 'The full Cravings Delivered poster: a bamboo steamer opened into four tiers, one for each phase of the menstrual cycle, filled with illustrated burgers, noodles, cakes and coffees marked with how often each was ordered.' },
+  { title: 'DviRekh', line: 'A contemporary Gujarati display typeface built on a dual-line structure, inspired by geometric Latin lettering.', href: 'https://www.behance.net/gallery/249923561/DviRekh-A-Gujarati-Display-Typeface', img: '/images/play/dvirekh-bag.webp', cutout: true, alt: 'A dark green tote bag with a lime handle and pink shapes, lettered in the dual-line DviRekh typeface.' },
+  { title: 'The Nurture Track', line: 'A low-literacy nutrition kit of visual food cards and planners for pregnant women in displaced persons camps, under SDG 2.', href: 'https://www.behance.net/gallery/224323243/Nurture-Track-A-Cultural-Probe-Kit', img: '/images/play/nurture-kit.webp', cutout: true, alt: 'The Nurture Track cardboard box with food stickers laid out beside it: water, grains, eggs, milk, almonds, greens, fish and chicken, and a smiling face.' },
 ];

@@ -1,0 +1,251 @@
+---
+// Baking, K-pop and reading. The record is the only thing on the site that makes sound:
+// Apple's own 30-second preview, streamed from Apple only when someone plays it. The album
+// cover also loads from Apple, beside its store link; no copy of either is kept in this repo.
+const song = {
+  title: 'Mikrokosmos',
+  preview: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f4/73/db/f473db8a-b8d9-622b-7828-e40f63af00f7/mzaf_8890385023586453692.plus.aac.p.m4a',
+  cover: 'https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/40/d4/93/40d493e3-ac9e-1746-8d4c-f380f27c97cb/193483706238_Cover.jpg/600x600bb.jpg',
+  link: 'https://music.apple.com/in/album/mikrokosmos/1599171924?i=1599172213',
+};
+---
+<div class="hb" data-hb>
+  <h3 class="hb-title">Things I love</h3>
+  <ul class="hb-list">
+    <li class="hb-item">
+      <img class="hb-art" src="/images/hobbies/baking.webp" alt="Cut-paper illustration of a stand mixer, a sliced loaf cake, a whisk and star cookies." width="686" height="742" loading="lazy" decoding="async" />
+      <p class="hb-name">Baking</p>
+    </li>
+    <li class="hb-item hb-item--music" data-vinyl data-src={song.preview}>
+      <button class="hb-player" type="button" aria-pressed="false" aria-label={`Play a preview of ${song.title} by BTS`}>
+        <span class="hb-disc" aria-hidden="true"><span class="hb-spin" data-spin><span class="hb-label"></span></span></span>
+        <img class="hb-sleeve" src={song.cover} alt="" width="600" height="600" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/images/hobbies/sleeve.webp'" />
+      </button>
+      <p class="hb-name">K-pop</p>
+      <p class="hb-song"><span data-state aria-live="polite">{song.title} by BTS</span></p>
+      <p class="hb-credit"><a class="tap" href={song.link} target="_blank" rel="noopener">Listen on Apple Music</a><span>Preview courtesy of iTunes</span></p>
+    </li>
+    <li class="hb-item">
+      <img class="hb-art" src="/images/hobbies/reading.webp" alt="Cut-paper illustration of an open book with a yellow ribbon, resting on two thick books." width="660" height="588" loading="lazy" decoding="async" />
+      <p class="hb-name">Reading</p>
+    </li>
+  </ul>
+</div>
+
+<script>
+  import { gsap } from 'gsap';
+
+  document.querySelectorAll<HTMLElement>('[data-vinyl]').forEach((el) => {
+    const btn = el.querySelector<HTMLButtonElement>('button')!;
+    const state = el.querySelector<HTMLElement>('[data-state]')!;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const idle = state.textContent || '';
+    const spin = still ? null : el.querySelector<HTMLElement>('[data-spin]')!.animate({ rotate: ['0deg', '360deg'] }, { duration: 1800, iterations: Infinity });
+    if (spin) spin.playbackRate = 0;
+    let audio: HTMLAudioElement | null = null;
+    let on = false;
+
+    const speed = (v: number) => { if (spin) gsap.to(spin, { playbackRate: v, duration: v ? 0.9 : 0.6, ease: 'power2.out', overwrite: true }); };
+    const pressed = (v: boolean) => btn.setAttribute('aria-pressed', String(v));
+
+    const stop = () => {
+      if (!on) return;
+      on = false;
+      el.classList.remove('is-on');
+      pressed(false);
+      state.textContent = idle;
+      speed(0);
+      const a = audio;
+      if (a) gsap.to(a, { volume: 0, duration: 0.35, overwrite: true, onComplete: () => { if (!on) a.pause(); } });
+    };
+
+    const start = async () => {
+      on = true;
+      el.classList.add('is-on');
+      speed(1);
+      if (!audio) {
+        audio = new Audio();
+        audio.preload = 'none';
+        audio.src = el.dataset.src!;
+        audio.addEventListener('ended', stop);
+      }
+      audio.volume = 0;
+      try {
+        await audio.play();
+        if (!on) { audio.pause(); return; }
+        gsap.to(audio, { volume: 0.6, duration: 0.8, overwrite: true });
+        pressed(true);
+        state.textContent = 'Playing ' + idle;
+      } catch (err) {
+        if (!on || (err as Error).name === 'AbortError') return;
+        // Browsers keep pages silent until the visitor has clicked somewhere.
+        state.textContent = (err as Error).name === 'NotAllowedError' ? 'Click the record for sound' : 'The preview didn’t load';
+      }
+    };
+
+    btn.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') start(); });
+    btn.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') stop(); });
+    btn.addEventListener('click', () => { if (btn.getAttribute('aria-pressed') === 'true') stop(); else start(); });
+    addEventListener('keydown', (e) => { if (e.key === 'Escape') stop(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+    new IntersectionObserver(([e]) => { if (!e.isIntersecting) stop(); }).observe(el);
+  });
+</script>
+
+<style>
+  .hb-title {
+    font-size: var(--step-2);
+  }
+
+  .hb-list {
+    list-style: none;
+    margin: var(--space-4) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: var(--space-4) var(--gutter);
+    align-items: end;
+  }
+
+  .hb-item {
+    display: grid;
+    justify-items: center;
+    align-self: start;
+    text-align: center;
+  }
+
+  .hb-art,
+  .hb-player {
+    height: clamp(12rem, 21vw, 19rem);
+  }
+
+  .hb-art {
+    display: block;
+    width: 100%;
+    object-fit: contain;
+    transition: rotate var(--dur-settle) var(--ease-bounce);
+  }
+
+  .hb-item:first-child .hb-art { rotate: -3deg; }
+  .hb-item:last-child .hb-art { rotate: 3deg; }
+
+  @media (hover: hover) {
+    .hb-item:first-child .hb-art:hover { rotate: 2deg; }
+    .hb-item:last-child .hb-art:hover { rotate: -2deg; }
+  }
+
+  .hb-player {
+    position: relative;
+    aspect-ratio: 1.62;
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .hb-sleeve,
+  .hb-disc {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    height: 100%;
+    aspect-ratio: 1;
+    margin-left: calc(var(--h) / -2);
+    transition: transform 0.6s var(--ease-calm);
+  }
+
+  .hb-player { --h: clamp(12rem, 21vw, 19rem); }
+
+  .hb-sleeve {
+    width: auto;
+    border-radius: 4px;
+    box-shadow: var(--shadow-print);
+  }
+
+  .hb-disc {
+    padding: 2%;
+  }
+
+  .hb-spin {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background:
+      conic-gradient(from 20deg, transparent 0 8%, rgb(255 255 255 / 0.2) 13%, transparent 20% 50%, rgb(255 255 255 / 0.14) 60%, transparent 68%),
+      repeating-radial-gradient(circle, #24252b 0 1.5px, #15161a 1.5px 4px);
+  }
+
+  /* The label picks up the cover's pink; its one white arc shows the turning */
+  .hb-label {
+    --label: #ff779d;
+    width: 36%;
+    height: 36%;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle, #15161a 0 6%, transparent 7%),
+      radial-gradient(circle, var(--label) 0 46%, transparent 47% 49%, var(--label) 50%),
+      conic-gradient(#fff 0 30%, var(--label) 30%);
+  }
+
+  /* At rest the record peeks out, so it's clear there is one inside */
+  .hb-sleeve { transform: translateX(-7%); }
+  .hb-disc { transform: translateX(9%); }
+  .is-on .hb-sleeve { transform: translateX(-28%); }
+  .is-on .hb-disc { transform: translateX(31%); }
+
+  .hb-player:focus-visible {
+    outline-offset: 6px;
+    border-radius: 8px;
+  }
+
+  .hb-name {
+    margin-top: var(--space-3);
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    font-weight: 700;
+  }
+
+  .hb-song {
+    margin-top: 0.15rem;
+  }
+
+  .hb-credit {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.15rem 0.9rem;
+    margin-top: 0.35rem;
+    font-size: var(--step-small);
+  }
+
+  .hb-credit a {
+    font-weight: 700;
+    text-decoration-color: var(--ink);
+  }
+
+  @media (max-width: 760px) {
+    .hb-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .hb-item--music {
+      grid-column: 1 / -1;
+      order: -1;
+    }
+
+    .hb-item:not(.hb-item--music) .hb-art {
+      height: 9rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hb-art,
+    .hb-sleeve,
+    .hb-disc {
+      transition: none;
+    }
+  }
+</style>

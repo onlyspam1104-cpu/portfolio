@@ -7,11 +7,10 @@ const year = new Date().getFullYear();
 <div class="footer wrap">
   <div class="footer-main">
     <p class="hand footer-note">thanks for reading this far</p>
-    <a class="footer-mail" href={`mailto:${contact.email}`}>{contact.email}</a>
+    <a class="footer-mail tap" href={`mailto:${contact.email}`}>{contact.email}</a>
   </div>
 
   <ul class="footer-links">
-    <li><a href={contact.phoneHref}>{contact.phone}</a></li>
     {contact.links.map((l) => (
       <li><a href={l.href} target="_blank" rel="noopener">{l.label}</a></li>
     ))}
@@ -122,6 +121,13 @@ const year = new Date().getFullYear();
 
     .footer-links {
       text-align: left;
+      gap: 0;
+    }
+
+    .footer-links a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
     }
 
     .footer-sprig {

@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Sprig from '../components/site/Sprig.astro';
 import Sticker from '../components/site/Sticker.astro';
 import Cut from '../components/site/Cut.astro';
+import Hobbies from '../components/site/Hobbies.astro';
 import { beyond } from '../lib/site';
 ---
 <BaseLayout title="About" description="About Urja Morendha: designer by degree, researcher by instinct.">
@@ -28,8 +29,8 @@ import { beyond } from '../lib/site';
   <section class="band band--mint ab-band" aria-labelledby="ab-now">
     <div class="wrap ab-cols">
       <div>
-        <h2 id="ab-now">Currently</h2>
-        <p class="ab-big">Writing my thesis, Under the Surface of the Feed: research with children aged 9 to 12 on persuasive digital design.</p>
+        <h2 id="ab-now">My thesis</h2>
+        <p class="ab-big">Under the Surface of the Feed became Mood Food, a game about persuasive digital design for children aged 10 to 12. <a href="/work/under-the-surface">See how I made it</a></p>
       </div>
       <dl class="ab-facts">
         <div><dt>Studying</dt><dd>B.Des, IIT Delhi, July 2023 to May 2027. CGPA 8.93, department rank 2.</dd></div>
@@ -49,10 +50,11 @@ import { beyond } from '../lib/site';
     </ul>
   </section>
 
-  <section class="band band--rose ab-band band--flush-end" id="beyond-design" aria-labelledby="ab-beyond">
+  <section class="band band--butter ab-band band--flush-end" id="beyond-design" aria-labelledby="ab-beyond">
     <div class="wrap">
       <h2 id="ab-beyond">Beyond design</h2>
       <p class="ab-big">Cafés, food, and the small things I notice on the way somewhere else.</p>
+      <div class="ab-hobbies"><Hobbies /></div>
       <ul class="ab-photos">
         {beyond.map((b) => (
           <li><img src={b.src} alt={b.alt} loading="lazy" decoding="async" /><span class="hand">{b.caption}</span></li>
@@ -162,9 +164,13 @@ import { beyond } from '../lib/site';
     font-size: var(--step-3);
   }
 
+  .ab-hobbies {
+    margin-top: var(--space-5);
+  }
+
   .ab-photos {
     list-style: none;
-    margin: var(--space-4) 0 0;
+    margin: var(--space-6) 0 0;
     padding: 0;
     columns: 4 12rem;
     column-gap: var(--space-3);
