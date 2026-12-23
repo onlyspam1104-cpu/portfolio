@@ -28,7 +28,7 @@ const canonical = new URL(Astro.url.pathname, site.url);
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="theme-color" content="#FFF8EC" />
+    <meta name="theme-color" content="#FFD84D" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -46,5 +46,14 @@ const canonical = new URL(Astro.url.pathname, site.url);
     <Footer />
     <ToTop />
     <Cursor />
+    <script>
+      // The page mount is butter; switch it while a butter section crosses the middle of the screen.
+      const over = new Set<Element>();
+      const watch = new IntersectionObserver((entries) => {
+        entries.forEach((e) => (e.isIntersecting ? over.add(e.target) : over.delete(e.target)));
+        document.documentElement.classList.toggle('on-butter', over.size > 0);
+      }, { rootMargin: '-50% 0px -50% 0px' });
+      document.querySelectorAll('.band--butter').forEach((band) => watch.observe(band));
+    </script>
   </body>
 </html>

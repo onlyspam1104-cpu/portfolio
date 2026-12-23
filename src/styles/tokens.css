@@ -53,6 +53,9 @@
   --step-label: 0.8125rem;
   --step-hand: 1.5rem;
 
+  /* The mount around every page */
+  --frame: var(--butter);
+
   /* Space */
   --frame-inset: 12px;
   --gutter: clamp(1.25rem, 4vw, 3.5rem);
@@ -81,6 +84,12 @@
   --dur-page: 0.22s;    /* cross-page fade */
   /* Appended to a control's transition list so a press springs back */
   --press-t: scale var(--dur-settle) var(--ease-bounce);
+}
+
+@media (max-width: 640px) {
+  :root {
+    --frame-inset: 8px; /* a slimmer mount on phones */
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
