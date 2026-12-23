@@ -27,7 +27,9 @@ export default defineConfig({
     csp: {
       directives: [
         "default-src 'self'",
-        "img-src 'self' data: blob:",
+        // Apple's servers, for the album cover and song preview on the About page (Hobbies.astro).
+        "img-src 'self' data: blob: https://is1-ssl.mzstatic.com",
+        "media-src 'self' https://audio-ssl.itunes.apple.com",
         "font-src 'self' data:",
         "connect-src 'self' https://api.web3forms.com",
         "form-action 'self' https://api.web3forms.com",
